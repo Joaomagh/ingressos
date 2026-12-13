@@ -6,6 +6,7 @@ import {
   ErroApi,
   EventoDetalhe,
   EventoResumo,
+  NovoEvento,
   PedidoCriado,
   PedidoVisao,
   ResultadoCheckin,
@@ -89,5 +90,9 @@ export class Api {
 
   checkin(eventoId: number, codigo: string): Observable<ResultadoCheckin> {
     return this.tratar(this.http.post<ResultadoCheckin>(`/api/produtor/eventos/${eventoId}/checkin`, { codigo }));
+  }
+
+  criarEvento(evento: NovoEvento): Observable<{ id: number; slug: string }> {
+    return this.tratar(this.http.post<{ id: number; slug: string }>('/api/produtor/eventos', evento));
   }
 }

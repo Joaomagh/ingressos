@@ -5,6 +5,7 @@ import java.util.List;
 import dev.ingressos.comum.NegocioException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /** Painel do produtor. Toda rota daqui exige o JWT e só enxerga eventos do próprio produtor. */
@@ -32,10 +34,18 @@ class PainelController {
 
     private final PainelRepositorio painel;
     private final CheckinServico checkins;
+    private final CriacaoEventoServico criacao;
 
-    PainelController(PainelRepositorio painel, CheckinServico checkins) {
+    PainelController(PainelRepositorio painel, CheckinServico checkins, CriacaoEventoServico criacao) {
         this.painel = painel;
         this.checkins = checkins;
+        this.criacao = criacao;
+    }
+
+    @PostMapping("/eventos")
+    @ResponseStatus(HttpStatus.CREATED)
+    CriacaoEventoServico.Criado criarEvento(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody NovoEvento novo) {
+        return criacao.criar(produtorId(jwt), novo);
     }
 
     @GetMapping("/resumo")

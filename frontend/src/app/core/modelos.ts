@@ -176,3 +176,19 @@ export interface ErroApi {
   mensagem: string;
   campos?: Record<string, string>;
 }
+
+/** Corpo de POST /api/produtor/eventos. Datas em ISO-8601 (UTC). */
+export interface NovoEvento {
+  titulo: string;
+  resumo: string;
+  descricao: string;
+  categoria: string;
+  formato: Formato;
+  localNome: string | null;
+  cidade: string | null;
+  uf: string | null;
+  inicio: string;
+  fim: string;
+  atividades: { inicio: string; titulo: string; palestrante: string | null }[];
+  tipos: { nome: string; descricao: string | null; limitePorPedido: number; lotes: { nome: string; precoCentavos: number; quantidade: number }[] }[];
+}

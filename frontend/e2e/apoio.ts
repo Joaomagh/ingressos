@@ -18,4 +18,7 @@ export async function entrarComoProdutor(page: Page) {
   await page.goto('/produtor/entrar');
   await page.getByRole('button', { name: 'Entrar como produtor demo' }).click();
   await expect(page).toHaveURL(/\/produtor$/);
+  // Espera o painel carregar e a transição de página terminar antes de seguir.
+  await expect(page.getByRole('region', { name: 'Indicadores' })).toBeVisible();
+  await page.evaluate(() => document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).forEach((a) => a.finish()));
 }
