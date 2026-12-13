@@ -8,9 +8,6 @@ spring:
   threads:
     virtual:
       enabled: true
-  mvc:
-    problemdetails:
-      enabled: true
 
 server:
   forward-headers-strategy: framework
@@ -32,7 +29,7 @@ ingressos:
     webhook-secret: ${CREDPAY_WEBHOOK_SECRET:}
     tolerancia-assinatura: 5m
   jobs:
-    intervalo-expiracao: 15s
-    intervalo-reconciliacao: 30s
-    intervalo-estornos: 30s
-    intervalo-pagamentos-pendentes: 20s
+    intervalo-expiracao: PT15S
+    intervalo-reconciliacao: PT30S
+    intervalo-estornos: PT30S
+    intervalo-pagamentos-pendentes: PT20S

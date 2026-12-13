@@ -1,0 +1,113 @@
+package dev.ingressos.pagamentos;
+
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.UUID;
+
+import dev.ingressos.pedidos.Pedido;
+import dev.ingressos.pedidos.PedidoRepositorio;
+import dev.ingressos.pedidos.PedidoServico;
+import dev.ingressos.pedidos.SituacaoPedido;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.context.event.EventListener;
+import org.springframework.stereotype.Service;
+
+/**
+ * Liga pedidos ao gateway. Nunca confia num único caminho: a decisão pode chegar pelo webhook,
+ * pela reconciliação (GET no gateway) ou pelo gateway simulado, e todos passam por {@link #aplicar}.
+ */
+@Service
+public class PagamentoServico {
+
+    private static final Logger log = LoggerFactory.getLogger(PagamentoServico.class);
+
+    private final GatewayPagamento gateway;
+    private final PedidoRepositorio pedidos;
+    private final PedidoServico pedidoServico;
+    private final Clock relogio;
+
+    PagamentoServico(GatewayPagamento gateway, PedidoRepositorio pedidos, PedidoServico pedidoServico, Clock relogio) {
+        this.gateway = gateway;
+        this.pedidos = pedidos;
+        this.pedidoServico = pedidoServico;
+        this.relogio = relogio;
+    }
+
+    /** Chave de idempotência estável: repetir a criação nunca gera um segundo pagamento. */
+    static String chaveCriacao(UUID pedidoId) {
+        return "pedido-" + pedidoId;
+    }
+
+    /** Cria o pagamento no gateway. O pedido já está gravado; se o gateway cair, um job tenta de novo. */
+    public void iniciar(UUID pedidoId) {
+        Pedido pedido = pedidos.buscar(pedidoId).orElseThrow();
+        if (pedido.situacao() != SituacaoPedido.AGUARDANDO_PAGAMENTO || pedido.pagamentoId() != null || pedido.gratuito()) {
+            return;
+        }
+        try {
+            var pagamento = gateway.criar(chaveCriacao(pedidoId), pedido.valorCentavos(), "pedido-" + pedido.codigo());
+            pedidos.registrarPagamento(pedidoId, pagamento.id(), relogio.instant());
+            if (pagamento.situacao() != SituacaoPagamento.PENDENTE) {
+                aplicar(pagamento.id(), pagamento.situacao());
+            }
+        } catch (GatewayIndisponivelException e) {
+            pedidos.registrarFalhaPagamento(pedidoId, relogio.instant());
+            log.warn("Gateway indisponível ao criar pagamento do pedido {}: vai tentar de novo", pedidoId);
+        }
+    }
+
+    @EventListener
+    void aoDecidir(DecisaoPagamento decisao) {
+        aplicar(decisao.pagamentoId(), decisao.situacao());
+    }
+
+    /** Aplica uma decisão do gateway. Idempotente: decisões repetidas não mudam nada. */
+    public void aplicar(String pagamentoId, SituacaoPagamento situacao) {
+        var pedido = pedidos.buscarPorPagamento(pagamentoId);
+        if (pedido.isEmpty()) {
+            log.warn("Decisão para pagamento desconhecido {}", pagamentoId);
+            return;
+        }
+        UUID id = pedido.get().id();
+        switch (situacao) {
+            case APROVADO -> pedidoServico.confirmarPagamento(id);
+            case RECUSADO -> pedidoServico.recusarPagamento(id);
+            case ESTORNADO -> pedidoServico.concluirEstorno(id);
+            case PENDENTE -> { }
+        }
+    }
+
+    /** Pedidos sem pagamento criado (gateway estava fora): repete com a mesma chave. */
+    public void criarPendentes() {
+        pedidos.semPagamentoCriado(relogio.instant(), 50).forEach(this::iniciar);
+    }
+
+    /** Não confia só no webhook: consulta o gateway para pedidos parados. */
+    public void reconciliar() {
+        Instant agora = relogio.instant();
+        for (Pedido pedido : pedidos.paraReconciliar(agora.minus(Duration.ofMinutes(1)), agora.minus(Duration.ofHours(24)), 50)) {
+            try {
+                var atual = gateway.consultar(pedido.pagamentoId());
+                aplicar(atual.id(), atual.situacao());
+            } catch (RuntimeException e) {
+                log.warn("Falha ao reconciliar pedido {}: {}", pedido.id(), e.getMessage());
+            }
+        }
+    }
+
+    /** Compensação da saga: estorna pagamentos aprovados de pedidos que não podem ser honrados. */
+    public void processarEstornos() {
+        for (Pedido pedido : pedidos.comEstornoPendente(50)) {
+            try {
+                var resultado = gateway.estornar(pedido.pagamentoId());
+                if (resultado.situacao() == SituacaoPagamento.ESTORNADO) {
+                    aplicar(resultado.id(), SituacaoPagamento.ESTORNADO);
+                }
+            } catch (RuntimeException e) {
+                log.warn("Falha ao estornar pedido {}: {}", pedido.id(), e.getMessage());
+            }
+        }
+    }
+}
