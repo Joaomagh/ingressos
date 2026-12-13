@@ -40,7 +40,7 @@ interface Leitura extends ResultadoCheckin {
 
       @if (ultima(); as u) {
         <div class="mt-5 animate-entrar rounded-(--radius-card) p-5 text-center" role="status" aria-live="assertive"
-          [class]="u.resultado === 'LIBERADO' ? 'bg-ok text-white' : 'bg-danger text-white'">
+          [class]="u.resultado === 'LIBERADO' ? 'bg-emerald-700 text-white' : 'bg-red-700 text-white'">
           <div class="mx-auto mb-2 grid h-14 w-14 place-items-center rounded-full bg-white/20">
             <app-icone [nome]="u.resultado === 'LIBERADO' ? 'check' : 'x'" [tamanho]="30" />
           </div>

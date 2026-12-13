@@ -21,7 +21,7 @@ import { porcentagem } from './rotulos';
         <div class="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 class="text-2xl font-bold tracking-tight text-ink sm:text-3xl">{{ d.evento.titulo }}</h1>
-            <p class="text-muted capitalize">{{ fmt.quando(d.evento.inicio) }}</p>
+            <p class="text-muted first-letter:uppercase">{{ fmt.quando(d.evento.inicio) }}</p>
           </div>
           <a [routerLink]="['/produtor/eventos', d.evento.id, 'checkin']" class="btn-primario">
             <app-icone nome="qr" [tamanho]="16" /> Abrir check-in

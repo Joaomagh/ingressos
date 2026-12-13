@@ -14,7 +14,8 @@
           <div>
             <label class="rotulo" for="nome">Nome completo</label>
             <input id="nome" class="campo" autocomplete="name" [value]="nome()" (input)="nome.set($any($event.target).value)"
-              [attr.aria-invalid]="tentouEnviar() && !!erroNome()" aria-describedby="erro-nome" />
+              [attr.aria-invalid]="tentouEnviar() && !!erroNome()" aria-describedby="dica-nome erro-nome" />
+            <p id="dica-nome" class="mt-1 text-xs text-muted">O nome sai impresso no ingresso.</p>
             @if (tentouEnviar() && erroNome()) { <p id="erro-nome" class="mt-1 text-sm text-danger">{{ erroNome() }}</p> }
           </div>
           <div>
@@ -22,7 +23,7 @@
             <input id="email" type="email" class="campo" autocomplete="email" inputmode="email" [value]="email()"
               (input)="email.set($any($event.target).value)"
               [attr.aria-invalid]="tentouEnviar() && !!erroEmail()" aria-describedby="erro-email dica-email" />
-            <p id="dica-email" class="mt-1 text-xs text-muted">O nome sai impresso no ingresso.</p>
+            <p id="dica-email" class="mt-1 text-xs text-muted">Usado só para identificar o pedido. Nenhum e-mail é enviado.</p>
             @if (tentouEnviar() && erroEmail()) { <p id="erro-email" class="mt-1 text-sm text-danger">{{ erroEmail() }}</p> }
           </div>
 
@@ -52,7 +53,7 @@
         <aside class="card h-fit p-5">
           <h2 class="text-sm font-semibold tracking-wide text-muted uppercase">Resumo</h2>
           <p class="mt-2 font-semibold text-ink">{{ e.titulo }}</p>
-          <p class="text-sm text-muted capitalize">{{ fmt.quando(e.inicio) }}</p>
+          <p class="text-sm text-muted first-letter:uppercase">{{ fmt.quando(e.inicio) }}</p>
           <dl class="mt-4 space-y-2 border-t border-line pt-4 text-sm">
             <div class="flex justify-between"><dt class="text-muted">Ingresso</dt><dd class="text-ink">{{ t.nome }}</dd></div>
             <div class="flex justify-between"><dt class="text-muted">Lote</dt><dd class="text-ink">{{ t.loteVigente?.nome }}</dd></div>
