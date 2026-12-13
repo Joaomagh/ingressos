@@ -1,0 +1,50 @@
+# Backlog do MVP
+
+Legenda: ✅ feito · 🚧 em andamento · ⬜ a fazer. Cada item vira uma branch e um PR para `main`.
+
+## Fase 0: base
+
+- ⬜ **B0.1** Repositório: `.gitignore`, `.env.example`, `.editorconfig`, README inicial, gitleaks.
+- ⬜ **B0.2** CI em `.github/workflows/ci.yml`: backend (`mvn -B verify`) e frontend (`npm ci`, `ng build`, `ng test`).
+- ⬜ **B0.3** `docker-compose.yml` com PostgreSQL para desenvolvimento.
+
+## Fase 1: backend
+
+- ⬜ **B1.1** Esqueleto Spring Boot 4 / Java 21: Flyway, Actuator, ProblemDetail, Testcontainers.
+- ⬜ **B1.2** Schema inicial (produtor, evento, tipo de ingresso, lote, pedido, ingresso, webhook) + seed com eventos de exemplo.
+- ⬜ **B1.3** Catálogo público: `GET /api/eventos`, `GET /api/eventos/{slug}` com tipos de ingresso e lote vigente.
+- ⬜ **B1.4** Criar pedido: lote vigente na transação, reserva com `UPDATE` condicional, prazo de 10 min, gratuito confirma na hora. **Teste de concorrência.**
+- ⬜ **B1.5** Porta `GatewayPagamento` + adaptador CredPay (WireMock) + gateway simulado para demo.
+- ⬜ **B1.6** Pagamento do pedido: cria no gateway com idempotência; job repete criação que falhou.
+- ⬜ **B1.7** Webhook CredPay: HMAC, janela de tempo, inbox idempotente, transições condicionais.
+- ⬜ **B1.8** Jobs: expirar pedidos (devolve vaga), reconciliar pagamentos, processar estornos. Aprovado após expirar → estorno.
+- ⬜ **B1.9** Ingressos: emissão na confirmação, código aleatório para o QR, consulta do pedido por token.
+- ⬜ **B1.10** SSE do pedido (atualização ao vivo).
+- ⬜ **B1.11** Segurança: lista fechada de rotas, login demo do produtor (JWT), testes pela cadeia real.
+- ⬜ **B1.12** Painel do produtor: resumo de vendas por evento/lote, participantes, check-in por código.
+
+## Fase 2: frontend
+
+- ⬜ **F2.1** Esqueleto Angular 22 + Tailwind + tokens (claro/escuro) + layout + selo de demonstração.
+- ⬜ **F2.2** Vitrine: lista de eventos com skeleton e estado vazio.
+- ⬜ **F2.3** Página do evento: agenda resumida, tipos de ingresso, lote vigente, esgotado.
+- ⬜ **F2.4** Checkout em 1 tela: dados do comprador, contador da reserva, pagar.
+- ⬜ **F2.5** Acompanhamento do pedido ao vivo (SSE) + ingressos com QR.
+- ⬜ **F2.6** Painel do produtor: entrar como demo, vendas, participantes.
+- ⬜ **F2.7** Check-in pelo celular (câmera lendo QR) com fallback de digitar o código.
+
+## Fase 3: entrega
+
+- ⬜ **E3.1** README de portfólio: o que faz, desafios resolvidos, diagrama, como rodar, prints e GIF.
+- ⬜ **E3.2** Deploy (Oracle Cloud Always Free ou VPS) + webhook real do CredPay.
+- ⬜ **E3.3** Roteiro de QA manual na URL publicada.
+
+## Depois do MVP
+
+Criar evento pela tela · cancelar evento com estorno em massa · vários produtores com cadastro · certificado em PDF · login do comprador · cupons · compra para equipe · Playwright E2E · mapa de assentos.
+
+## Decisões pendentes (com o João)
+
+- Nome do produto.
+- Hospedagem (Oracle Always Free × VPS).
+- Spartan UI ou só Tailwind + componentes próprios (o MVP começa com Tailwind + componentes próprios em cima dos tokens; Spartan pode entrar depois).

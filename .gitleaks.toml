@@ -1,0 +1,8 @@
+title = "gitleaks ingressos"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Valores falsos de exemplo"
+paths = ['''\.env\.example$''']
