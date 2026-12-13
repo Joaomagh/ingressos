@@ -44,7 +44,7 @@ Legenda: ✅ feito · 🚧 em andamento · ⬜ a fazer. Cada item vira uma branc
 - ✅ **D4.1** Imagens Docker de produção e `compose.prod.yml` com Caddy (HTTPS automático), API e Postgres. Serve para Oracle ou VPS.
 - ✅ **T4.2** Testes ponta a ponta com Playwright no fluxo da demo; os mesmos testes geram os prints do README.
 - ✅ **P4.3** Produtor cria e publica evento pela tela (tipos de ingresso e lotes).
-- ⬜ **P4.4** Cancelar evento: estorno em massa dos pedidos pagos, com job e acompanhamento no painel.
+- ✅ **P4.4** Cancelar evento: estorno em massa dos pedidos pagos, com job e acompanhamento no painel.
 
 Ideias para depois: vários produtores com cadastro · certificado em PDF · login do comprador · cupons · compra para equipe · mapa de assentos.
 

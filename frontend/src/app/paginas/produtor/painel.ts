@@ -67,6 +67,7 @@ import { ROTULO_SITUACAO, porcentagem } from './rotulos';
                     <tr class="border-b border-line last:border-0 hover:bg-surface-2/60">
                       <td class="px-4 py-3">
                         <a [routerLink]="['/produtor/eventos', e.id]" class="font-semibold text-ink hover:text-brand">{{ e.titulo }}</a>
+                        @if (e.cancelado) { <span class="selo ml-2 bg-danger-soft text-danger">Cancelado</span> }
                         <p class="text-xs text-muted">{{ fmt.dia(e.inicio) }} · {{ fmt.horario(e.inicio) }} · {{ fmt.onde(e) }}</p>
                       </td>
                       <td class="px-4 py-3">
@@ -136,7 +137,8 @@ export class Painel {
   protected readonly fmt = { dia, dinheiro, horario, onde };
 
   protected readonly kpis = computed(() => {
-    const eventos = this.resumo.value()?.eventos ?? [];
+    // Eventos cancelados não contam como venda nem receita.
+    const eventos = (this.resumo.value()?.eventos ?? []).filter((e) => !e.cancelado);
     const soma = (f: (e: (typeof eventos)[number]) => number) => eventos.reduce((t, e) => t + f(e), 0);
     const vendidos = soma((e) => e.vendidos);
     const capacidade = soma((e) => e.capacidade);

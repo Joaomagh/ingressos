@@ -92,6 +92,10 @@ export class Api {
     return this.tratar(this.http.post<ResultadoCheckin>(`/api/produtor/eventos/${eventoId}/checkin`, { codigo }));
   }
 
+  cancelarEvento(id: number, motivo: string): Observable<{ estornosAgendados: number; pedidosCancelados: number }> {
+    return this.tratar(this.http.post<{ estornosAgendados: number; pedidosCancelados: number }>(`/api/produtor/eventos/${id}/cancelar`, { motivo }));
+  }
+
   criarEvento(evento: NovoEvento): Observable<{ id: number; slug: string }> {
     return this.tratar(this.http.post<{ id: number; slug: string }>('/api/produtor/eventos', evento));
   }

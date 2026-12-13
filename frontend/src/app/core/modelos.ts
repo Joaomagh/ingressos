@@ -58,7 +58,8 @@ export type SituacaoPedido =
   | 'RECUSADO'
   | 'EXPIRADO'
   | 'ESTORNO_PENDENTE'
-  | 'ESTORNADO';
+  | 'ESTORNADO'
+  | 'CANCELADO';
 
 export interface PedidoCriado {
   id: string;
@@ -95,6 +96,8 @@ export interface PedidoVisao {
     localNome: string | null;
     cidade: string | null;
     uf: string | null;
+    cancelado: boolean;
+    motivoCancelamento: string | null;
   };
   ingressos: Ingresso[];
 }
@@ -111,6 +114,9 @@ export interface EventoPainel {
   aguardando: number;
   receitaCentavos: number;
   checkins: number;
+  cancelado: boolean;
+  estornosPendentes: number;
+  estornados: number;
 }
 
 export interface PedidoRecente {

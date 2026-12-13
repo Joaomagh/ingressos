@@ -24,12 +24,17 @@ public class LoteRepositorio {
     record TipoParaVenda(long tipoId, long eventoId, int limitePorPedido, boolean eventoAberto) {
     }
 
+    /**
+     * Trava o evento em modo compartilhado até o fim da compra: um cancelamento em andamento
+     * espera as compras terminarem, e compras que chegam depois já enxergam o evento cancelado.
+     */
     Optional<TipoParaVenda> tipoParaVenda(long tipoId, Instant agora) {
         return jdbc.sql("""
                 select t.id, t.evento_id, t.limite_por_pedido,
                        (e.situacao = 'PUBLICADO' and e.fim > :agora) as aberto
                   from tipo_ingresso t join evento e on e.id = t.evento_id
                  where t.id = :tipo
+                   for share of e
                 """)
                 .param("tipo", tipoId)
                 .param("agora", agora.atOffset(ZoneOffset.UTC))

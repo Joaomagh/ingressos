@@ -24,6 +24,6 @@ public record PedidoVisao(
         List<IngressoServico.Ingresso> ingressos) {
 
     public record Evento(String slug, String titulo, Instant inicio, String formato, String localNome,
-                         String cidade, String uf) {
+                         String cidade, String uf, boolean cancelado, String motivoCancelamento) {
     }
 }

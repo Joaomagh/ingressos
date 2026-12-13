@@ -12,7 +12,8 @@ import org.springframework.stereotype.Repository;
 class PainelRepositorio {
 
     record EventoPainel(long id, String slug, String titulo, Instant inicio, String formato, String cidade,
-                        int capacidade, int vendidos, int aguardando, long receitaCentavos, int checkins) {
+                        int capacidade, int vendidos, int aguardando, long receitaCentavos, int checkins,
+                        boolean cancelado, int estornosPendentes, int estornados) {
     }
 
     record LotePainel(long id, String tipo, String lote, int precoCentavos, int quantidade, int ocupados, int vendidos) {
@@ -53,7 +54,10 @@ class PainelRepositorio {
                                    from lote l join tipo_ingresso t on t.id = l.tipo_ingresso_id
                                   where t.evento_id = e.id), 0) as receita,
                        (select count(*) from ingresso i join pedido p on p.id = i.pedido_id
-                         where p.evento_id = e.id and i.situacao = 'UTILIZADO') as checkins
+                         where p.evento_id = e.id and i.situacao = 'UTILIZADO') as checkins,
+                       e.situacao = 'CANCELADO' as cancelado,
+                       (select count(*) from pedido p where p.evento_id = e.id and p.situacao = 'ESTORNO_PENDENTE') as estornos_pendentes,
+                       (select count(*) from pedido p where p.evento_id = e.id and p.situacao = 'ESTORNADO') as estornados
                   from evento e
                  where e.produtor_id = :produtor
                  order by e.inicio
@@ -62,7 +66,8 @@ class PainelRepositorio {
                 .query((rs, i) -> new EventoPainel(rs.getLong("id"), rs.getString("slug"), rs.getString("titulo"),
                         rs.getObject("inicio", OffsetDateTime.class).toInstant(), rs.getString("formato"),
                         rs.getString("cidade"), rs.getInt("capacidade"), rs.getInt("vendidos"), rs.getInt("aguardando"),
-                        rs.getLong("receita"), rs.getInt("checkins")))
+                        rs.getLong("receita"), rs.getInt("checkins"), rs.getBoolean("cancelado"),
+                        rs.getInt("estornos_pendentes"), rs.getInt("estornados")))
                 .list();
     }
 

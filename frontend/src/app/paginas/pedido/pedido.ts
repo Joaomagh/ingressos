@@ -25,7 +25,7 @@ interface Passo {
   estado: EstadoPasso;
 }
 
-const FINAIS: SituacaoPedido[] = ['CONFIRMADO', 'RECUSADO', 'EXPIRADO', 'ESTORNADO'];
+const FINAIS: SituacaoPedido[] = ['CONFIRMADO', 'RECUSADO', 'EXPIRADO', 'ESTORNADO', 'CANCELADO'];
 
 @Component({
   selector: 'app-pedido',
@@ -71,25 +71,29 @@ export class PedidoPagina {
           s === 'AGUARDANDO_PAGAMENTO' ? 'Aguardando a decisão do CredPay…'
           : s === 'RECUSADO' ? 'Recusado pelo CredPay'
           : s === 'EXPIRADO' ? 'O prazo da reserva acabou'
-          : s === 'ESTORNO_PENDENTE' || s === 'ESTORNADO' ? 'Aprovado fora do prazo'
+          : s === 'CANCELADO' ? 'Não concluído: o evento foi cancelado'
+          : (s === 'ESTORNO_PENDENTE' || s === 'ESTORNADO') && !p.evento.cancelado ? 'Aprovado fora do prazo'
           : `Aprovado · ${dinheiro(p.valorCentavos)}`,
         estado:
           s === 'AGUARDANDO_PAGAMENTO' ? 'atual'
-          : s === 'RECUSADO' || s === 'EXPIRADO' ? 'falhou'
+          : s === 'RECUSADO' || s === 'EXPIRADO' || s === 'CANCELADO' ? 'falhou'
           : 'feito',
       });
     }
     if (s === 'ESTORNO_PENDENTE' || s === 'ESTORNADO') {
       passos.push({
         titulo: 'Estorno',
-        detalhe: s === 'ESTORNADO' ? 'Valor devolvido integralmente' : 'Devolvendo o valor…',
+        detalhe: s === 'ESTORNADO' ? 'Valor devolvido integralmente' : p.evento.cancelado ? 'Evento cancelado: devolvendo o valor…' : 'Devolvendo o valor…',
         estado: s === 'ESTORNADO' ? 'feito' : 'atual',
       });
     } else {
       passos.push({
         titulo: 'Ingressos emitidos',
-        detalhe: s === 'CONFIRMADO' ? `${p.quantidade} ${p.quantidade === 1 ? 'ingresso' : 'ingressos'} com QR code` : 'Assim que o pagamento for aprovado',
-        estado: s === 'CONFIRMADO' ? 'feito' : s === 'RECUSADO' || s === 'EXPIRADO' ? 'falhou' : 'pendente',
+        detalhe:
+          s === 'CONFIRMADO' ? `${p.quantidade} ${p.quantidade === 1 ? 'ingresso' : 'ingressos'} com QR code`
+          : s === 'CANCELADO' ? 'Ingressos cancelados junto com o evento'
+          : 'Assim que o pagamento for aprovado',
+        estado: s === 'CONFIRMADO' ? 'feito' : s === 'RECUSADO' || s === 'EXPIRADO' || s === 'CANCELADO' ? 'falhou' : 'pendente',
       });
     }
     return passos;
