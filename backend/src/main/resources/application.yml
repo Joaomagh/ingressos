@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: ingressos-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/ingressos}
+    username: ${DB_USER:ingressos}
+    password: ${DB_PASSWORD:ingressos}
+  threads:
+    virtual:
+      enabled: true
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  forward-headers-strategy: framework
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+ingressos:
+  # Prazo para pagar depois de criar o pedido (a vaga fica presa nesse tempo)
+  prazo-reserva: 10m
+  cors-origens: ${CORS_ORIGENS:http://localhost:4200}
+  jwt-secret: ${JWT_SECRET:dev-only-segredo-local-nao-usar-em-producao-0123456789}
+  credpay:
+    base-url: ${CREDPAY_BASE_URL:https://credpay.joaomagdev.workers.dev}
+    api-key: ${CREDPAY_API_KEY:}
+    webhook-secret: ${CREDPAY_WEBHOOK_SECRET:}
+    tolerancia-assinatura: 5m
+  jobs:
+    intervalo-expiracao: 15s
+    intervalo-reconciliacao: 30s
+    intervalo-estornos: 30s
+    intervalo-pagamentos-pendentes: 20s

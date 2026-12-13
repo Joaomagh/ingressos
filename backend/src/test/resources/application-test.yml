@@ -1,0 +1,11 @@
+ingressos:
+  jwt-secret: segredo-de-teste-com-mais-de-32-caracteres-123
+  credpay:
+    api-key: ""
+    webhook-secret: whsec_teste
+  jobs:
+    # Nos testes os jobs são chamados à mão
+    intervalo-expiracao: 1h
+    intervalo-reconciliacao: 1h
+    intervalo-estornos: 1h
+    intervalo-pagamentos-pendentes: 1h
