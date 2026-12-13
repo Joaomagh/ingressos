@@ -1,0 +1,25 @@
+# DOMINIO vem do compose. Com um domínio de verdade, o Caddy emite o HTTPS sozinho.
+{$DOMINIO:localhost} {
+	encode zstd gzip
+
+	# API e webhook do CredPay. SSE passa direto: o Caddy não guarda em buffer text/event-stream.
+	handle /api/* {
+		reverse_proxy api:8080
+	}
+
+	handle {
+		root * /srv
+		@hash path_regexp \.[0-9a-zA-Z]{8,}\.(js|css)$
+		header @hash Cache-Control "public, max-age=31536000, immutable"
+		try_files {path} /index.html
+		file_server
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(self), microphone=(), geolocation=()"
+		-Server
+	}
+}
