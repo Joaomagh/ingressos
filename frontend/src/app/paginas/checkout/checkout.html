@@ -1,0 +1,75 @@
+<div class="container-app max-w-3xl py-6">
+  <a [routerLink]="['/eventos', slug()]" class="btn-fantasma -ml-3 mb-4"><app-icone nome="voltar" [tamanho]="16" /> Voltar ao evento</a>
+
+  @if (evento.error()) {
+    <app-estado-vazio icone="alerta" titulo="Não deu para abrir o checkout" texto="Volte ao evento e tente de novo.">
+      <a routerLink="/" class="btn-primario">Ver eventos</a>
+    </app-estado-vazio>
+  } @else if (evento.value(); as e) {
+    @if (tipoIngresso(); as t) {
+      <h1 class="text-2xl font-bold tracking-tight text-ink sm:text-3xl">{{ gratuito() ? 'Confirmar inscrição' : 'Finalizar compra' }}</h1>
+
+      <div class="mt-6 grid gap-6 md:grid-cols-[1fr_300px]">
+        <form class="card space-y-4 p-5" (submit)="enviar($event)" novalidate>
+          <div>
+            <label class="rotulo" for="nome">Nome completo</label>
+            <input id="nome" class="campo" autocomplete="name" [value]="nome()" (input)="nome.set($any($event.target).value)"
+              [attr.aria-invalid]="tentouEnviar() && !!erroNome()" aria-describedby="erro-nome" />
+            @if (tentouEnviar() && erroNome()) { <p id="erro-nome" class="mt-1 text-sm text-danger">{{ erroNome() }}</p> }
+          </div>
+          <div>
+            <label class="rotulo" for="email">E-mail</label>
+            <input id="email" type="email" class="campo" autocomplete="email" inputmode="email" [value]="email()"
+              (input)="email.set($any($event.target).value)"
+              [attr.aria-invalid]="tentouEnviar() && !!erroEmail()" aria-describedby="erro-email dica-email" />
+            <p id="dica-email" class="mt-1 text-xs text-muted">O nome sai impresso no ingresso.</p>
+            @if (tentouEnviar() && erroEmail()) { <p id="erro-email" class="mt-1 text-sm text-danger">{{ erroEmail() }}</p> }
+          </div>
+
+          @if (!gratuito()) {
+            <div class="rounded-xl border border-dashed border-line bg-surface-2 p-4 text-sm">
+              <p class="flex items-center gap-2 font-semibold text-ink"><app-icone nome="raio" [tamanho]="16" /> Pagamento via CredPay</p>
+              <p class="mt-1 text-muted">
+                Demonstração: o CredPay aprova até R$ 1.000,00 e recusa acima disso. Depois de confirmar, sua vaga fica
+                reservada por 10 minutos enquanto o pagamento é processado.
+              </p>
+            </div>
+          }
+
+          @if (erroGeral(); as msg) {
+            <p class="rounded-lg bg-danger-soft p-3 text-sm text-danger" role="alert">{{ msg }}</p>
+          }
+
+          <button type="submit" class="btn-primario w-full text-base" [disabled]="enviando()">
+            @if (enviando()) {
+              <span class="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"></span> Processando…
+            } @else {
+              {{ gratuito() ? 'Confirmar inscrição' : 'Pagar ' + fmt.dinheiro(total()) }}
+            }
+          </button>
+        </form>
+
+        <aside class="card h-fit p-5">
+          <h2 class="text-sm font-semibold tracking-wide text-muted uppercase">Resumo</h2>
+          <p class="mt-2 font-semibold text-ink">{{ e.titulo }}</p>
+          <p class="text-sm text-muted capitalize">{{ fmt.quando(e.inicio) }}</p>
+          <dl class="mt-4 space-y-2 border-t border-line pt-4 text-sm">
+            <div class="flex justify-between"><dt class="text-muted">Ingresso</dt><dd class="text-ink">{{ t.nome }}</dd></div>
+            <div class="flex justify-between"><dt class="text-muted">Lote</dt><dd class="text-ink">{{ t.loteVigente?.nome }}</dd></div>
+            <div class="flex justify-between"><dt class="text-muted">Quantidade</dt><dd class="text-ink">{{ qtd() }}</dd></div>
+            <div class="flex justify-between border-t border-line pt-3 text-base">
+              <dt class="font-semibold text-ink">Total</dt>
+              <dd class="font-bold text-ink">{{ gratuito() ? 'Gratuito' : fmt.dinheiro(total()) }}</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    } @else {
+      <app-estado-vazio titulo="Esse ingresso não está mais disponível" texto="Ele pode ter esgotado. Escolha outro no evento.">
+        <a [routerLink]="['/eventos', slug()]" class="btn-primario">Voltar ao evento</a>
+      </app-estado-vazio>
+    }
+  } @else {
+    <div class="skeleton h-96 rounded-(--radius-card)" aria-busy="true"></div>
+  }
+</div>
