@@ -141,7 +141,7 @@ export class Painel {
     const capacidade = soma((e) => e.capacidade);
     return [
       { rotulo: 'Ingressos vendidos', valor: vendidos.toLocaleString('pt-BR'), detalhe: `${porcentagem(vendidos, capacidade)}% da capacidade`, icone: 'ingresso' },
-      { rotulo: 'Receita (demo)', valor: dinheiro(soma((e) => e.receitaCentavos)), detalhe: 'pedidos confirmados', icone: 'grafico' },
+      { rotulo: 'Receita (demo)', valor: dinheiro(soma((e) => e.receitaCentavos)), detalhe: 'vagas vendidas × preço do lote', icone: 'grafico' },
       { rotulo: 'Aguardando', valor: soma((e) => e.aguardando).toLocaleString('pt-BR'), detalhe: 'vagas reservadas agora', icone: 'relogio' },
       { rotulo: 'Check-ins', valor: soma((e) => e.checkins).toLocaleString('pt-BR'), detalhe: `${eventos.length} eventos`, icone: 'qr' },
     ];

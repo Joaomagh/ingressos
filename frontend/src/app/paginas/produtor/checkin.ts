@@ -46,10 +46,12 @@ interface Leitura extends ResultadoCheckin {
           </div>
           <p class="text-2xl font-bold">{{ u.resultado === 'LIBERADO' ? 'Entrada liberada' : 'Entrada negada' }}</p>
           @if (u.titular) { <p class="mt-1 text-lg">{{ u.titular }} · {{ u.tipo }}</p> }
-          <p class="mt-1 text-sm opacity-90">
-            {{ u.mensagem }}
-            @if (u.resultado === 'JA_UTILIZADO' && u.checkinEm) { (às {{ fmt.horario(u.checkinEm) }}) }
-          </p>
+          @if (u.resultado !== 'LIBERADO') {
+            <p class="mt-1 text-sm opacity-90">
+              {{ u.mensagem }}
+              @if (u.resultado === 'JA_UTILIZADO' && u.checkinEm) { (às {{ fmt.horario(u.checkinEm) }}) }
+            </p>
+          }
         </div>
       }
 

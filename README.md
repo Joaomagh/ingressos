@@ -8,7 +8,15 @@ O pagamento passa pelo [CredPay](https://credpay.joaomagdev.workers.dev), um gat
 
 > **Modo demonstração:** todo pagamento é fictício. Nenhum valor é cobrado. Pagamentos até R$ 1.000 são aprovados; acima disso, recusados.
 
-<!-- TODO: link do deploy, prints e GIF do fluxo compra → QR → check-in -->
+<!-- TODO: link do deploy e GIF -->
+
+| Vitrine | Pedido confirmado ao vivo |
+|---|---|
+| ![Vitrine de eventos](docs/prints/1-vitrine.png) | ![Pedido com QR code](docs/prints/3-pedido.png) |
+| **Painel do produtor** | **Check-in na portaria** |
+| ![Painel do produtor](docs/prints/4-painel.png) | ![Check-in liberado](docs/prints/5-checkin.png) |
+
+<sub>Prints gerados pelos próprios testes E2E (`npm run prints`).</sub>
 
 ## O que tem de interessante aqui
 
@@ -52,7 +60,7 @@ flowchart LR
 **Backend:** Java 21, Spring Boot 4.2, JdbcClient com SQL explícito, Flyway, PostgreSQL 17, Spring Security (JWT HS256 para o produtor demo), virtual threads, SSE.
 **Testes:** JUnit 5, Testcontainers (Postgres de verdade), WireMock para o contrato do CredPay, MockMvc pela cadeia de segurança real.
 **Frontend:** Angular 22 zoneless com signals e `rxResource`, componentes standalone, Tailwind v4 com tokens claro/escuro, Vitest.
-**Infra:** Docker Compose, GitHub Actions (build, testes, gitleaks).
+**Infra:** Docker Compose, Caddy, GitHub Actions (build, testes, E2E com Playwright, gitleaks).
 
 ## Como rodar
 
@@ -78,6 +86,7 @@ Roteiro rápido para ver tudo:
 ```bash
 cd backend && ./mvnw verify               # 9 unitários + 28 de integração (Testcontainers)
 cd frontend && npx ng test --watch=false  # 12 testes (Vitest)
+cd frontend && npm run e2e                # 12 testes ponta a ponta (Playwright, desktop e celular)
 ```
 
 ## Documentação
