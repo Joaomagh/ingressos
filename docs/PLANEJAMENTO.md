@@ -1,6 +1,6 @@
 # Planejamento técnico do MVP
 
-> Nome do produto ainda em aberto. `ingressos` é o nome provisório do repositório, dos pacotes e da interface.
+> Produto: **ingressos.dev**. Repositório e pacotes usam `ingressos`.
 
 ## Objetivo
 

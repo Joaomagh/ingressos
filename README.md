@@ -1,4 +1,4 @@
-# ingressos (nome provisório)
+# ingressos.dev
 
 [![CI](https://github.com/Joaomagh/ingressos/actions/workflows/ci.yml/badge.svg)](https://github.com/Joaomagh/ingressos/actions/workflows/ci.yml)
 

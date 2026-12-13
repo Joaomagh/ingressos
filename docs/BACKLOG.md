@@ -45,6 +45,6 @@ Criar evento pela tela · cancelar evento com estorno em massa · vários produt
 
 ## Decisões pendentes (com o João)
 
-- Nome do produto.
+- ~~Nome do produto~~: **ingressos.dev** (decidido em 13/12/2026).
 - Hospedagem (Oracle Always Free × VPS).
 - Spartan UI ou só Tailwind + componentes próprios (o MVP começa com Tailwind + componentes próprios em cima dos tokens; Spartan pode entrar depois).
