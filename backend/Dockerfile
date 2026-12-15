@@ -1,5 +1,7 @@
 # syntax=docker/dockerfile:1
-FROM eclipse-temurin:21-jdk-alpine AS build
+# O build roda na arquitetura de quem compila (o JAR é o mesmo em x86 e ARM);
+# só a imagem final sai em cada arquitetura. Assim o arm64 não compila emulado.
+FROM --platform=$BUILDPLATFORM eclipse-temurin:21-jdk-alpine AS build
 WORKDIR /src
 COPY .mvn .mvn
 COPY mvnw pom.xml ./

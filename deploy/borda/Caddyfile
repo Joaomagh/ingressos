@@ -1,0 +1,24 @@
+# Um bloco por projeto. Os endereços vêm do .env ao lado (veja .env.example).
+# Cada projeto entra na rede "borda" com um apelido (ex.: ingressos-web).
+
+(seguranca) {
+	header Strict-Transport-Security "max-age=31536000"
+}
+
+{$INGRESSOS_HOST:ingressos.localhost} {
+	import seguranca
+	reverse_proxy ingressos-web:80
+}
+
+# Próximos projetos: descomente, ajuste o apelido e recarregue o Caddy.
+# {$PETDOC_HOST} {
+# 	import seguranca
+# 	reverse_proxy petdoc-web:80
+# }
+#
+# Portfólio estático servido daqui (ou use o Cloudflare Pages e dispense este bloco):
+# {$PORTFOLIO_HOST} {
+# 	import seguranca
+# 	root * /srv/portfolio
+# 	file_server
+# }
