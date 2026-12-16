@@ -41,7 +41,8 @@ public class PedidoConsulta {
     public Optional<PedidoVisao> visao(UUID id) {
         return jdbc.sql("""
                 select p.*, t.nome as tipo_nome, l.nome as lote_nome,
-                       e.slug, e.titulo, e.inicio, e.formato, e.local_nome, e.cidade, e.uf
+                       e.slug, e.titulo, e.inicio, e.formato, e.local_nome, e.cidade, e.uf,
+                       e.situacao = 'CANCELADO' as evento_cancelado, e.motivo_cancelamento
                   from pedido p
                   join lote l on l.id = p.lote_id
                   join tipo_ingresso t on t.id = l.tipo_ingresso_id
@@ -53,7 +54,8 @@ public class PedidoConsulta {
                     Pedido p = PedidoRepositorio.mapear(rs, i);
                     var evento = new PedidoVisao.Evento(rs.getString("slug"), rs.getString("titulo"),
                             rs.getObject("inicio", OffsetDateTime.class).toInstant(), rs.getString("formato"),
-                            rs.getString("local_nome"), rs.getString("cidade"), rs.getString("uf"));
+                            rs.getString("local_nome"), rs.getString("cidade"), rs.getString("uf"),
+                            rs.getBoolean("evento_cancelado"), rs.getString("motivo_cancelamento"));
                     return new PedidoVisao(p.id(), p.codigo(), p.situacao(), p.motivo(), p.expiraEm(),
                             relogio.instant(), p.quantidade(), p.valorCentavos(), p.compradorNome(),
                             p.compradorEmail(), rs.getString("tipo_nome"), rs.getString("lote_nome"), evento,

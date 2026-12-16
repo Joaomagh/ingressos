@@ -37,7 +37,9 @@ public class GatewayFalso implements GatewayPagamento {
 
     @Override
     public Pagamento estornar(String pagamentoId) {
+        // Como o CredPay: o estorno é síncrono e devolve o pagamento já ESTORNADO.
         estornos.add(pagamentoId);
+        porId.computeIfPresent(pagamentoId, (id, p) -> new Pagamento(id, SituacaoPagamento.ESTORNADO));
         return porId.get(pagamentoId);
     }
 

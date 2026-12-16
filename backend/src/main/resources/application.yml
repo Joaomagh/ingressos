@@ -31,5 +31,5 @@ ingressos:
   jobs:
     intervalo-expiracao: PT15S
     intervalo-reconciliacao: PT30S
-    intervalo-estornos: PT30S
+    intervalo-estornos: PT10S
     intervalo-pagamentos-pendentes: PT20S

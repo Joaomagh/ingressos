@@ -30,6 +30,7 @@ O pagamento passa pelo [CredPay](https://credpay.joaomagdev.workers.dev), um gat
 | **Gateway fora do ar** | Timeouts curtos; erro 5xx ou de rede vira `GatewayIndisponivel` e um job tenta de novo com a mesma `Idempotency-Key`, então nunca cobra duas vezes. |
 | **Clique duplo no "Pagar"** | O frontend gera uma `Idempotency-Key` por tentativa de checkout; o backend devolve o mesmo pedido. |
 | **Ingresso usado duas vezes na portaria** | Check-in é um `UPDATE ... WHERE situacao = 'VALIDO' RETURNING`: o segundo leitor recebe "já utilizado às 19:42". |
+| **Cancelar um evento com centenas de pedidos pagos** | Uma transação fecha as vendas e move os pedidos pagos para `ESTORNO_PENDENTE`; um job estorna em lotes e repete até o gateway confirmar. Compras em andamento travam o evento com `FOR SHARE`, então nenhuma escapa do cancelamento, e um pagamento aprovado depois dele também é estornado. |
 | **Comprador sem login** | Cada pedido tem um token aleatório de 256 bits comparado em tempo constante; o link do pedido é a chave de acesso. |
 
 ## Fluxo do pedido
@@ -42,6 +43,10 @@ stateDiagram-v2
     AGUARDANDO_PAGAMENTO --> RECUSADO: recusado → devolve a vaga
     AGUARDANDO_PAGAMENTO --> EXPIRADO: 10 min sem resposta → devolve a vaga
     EXPIRADO --> ESTORNO_PENDENTE: aprovado tarde demais
+    AGUARDANDO_PAGAMENTO --> CANCELADO: evento cancelado
+    CONFIRMADO --> ESTORNO_PENDENTE: evento cancelado (pago)
+    CONFIRMADO --> CANCELADO: evento cancelado (gratuito)
+    CANCELADO --> ESTORNO_PENDENTE: aprovado depois do cancelamento
     ESTORNO_PENDENTE --> ESTORNADO: job pede o estorno
     CONFIRMADO --> [*]: ingressos emitidos com QR
 ```
@@ -84,9 +89,9 @@ Roteiro rápido para ver tudo:
 ### Testes
 
 ```bash
-cd backend && ./mvnw verify               # 42 testes: unitários + integração com Testcontainers
+cd backend && ./mvnw verify               # 46 testes: unitários + integração com Testcontainers
 cd frontend && npx ng test --watch=false  # 14 testes (Vitest)
-cd frontend && npm run e2e                # 14 testes ponta a ponta (Playwright, desktop e celular)
+cd frontend && npm run e2e                # 16 testes ponta a ponta (Playwright, desktop e celular)
 ```
 
 ## Documentação

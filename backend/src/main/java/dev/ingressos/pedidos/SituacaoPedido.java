@@ -6,7 +6,9 @@ public enum SituacaoPedido {
     RECUSADO,
     EXPIRADO,
     ESTORNO_PENDENTE,
-    ESTORNADO;
+    ESTORNADO,
+    /** Evento cancelado: pedido gratuito ou reserva que ainda não tinha sido paga. */
+    CANCELADO;
 
     /** Situações em que a vaga continua ocupada no lote. */
     public boolean ocupaVaga() {

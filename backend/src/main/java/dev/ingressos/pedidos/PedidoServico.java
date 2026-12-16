@@ -115,7 +115,9 @@ public class PedidoServico {
         boolean compensar = pedidos.transicionar(pedidoId, SituacaoPedido.EXPIRADO, SituacaoPedido.ESTORNO_PENDENTE,
                 "Pagamento aprovado depois do prazo; valor será estornado.", agora)
                 || pedidos.transicionar(pedidoId, SituacaoPedido.RECUSADO, SituacaoPedido.ESTORNO_PENDENTE,
-                "Pagamento aprovado depois de recusado; valor será estornado.", agora);
+                "Pagamento aprovado depois de recusado; valor será estornado.", agora)
+                || pedidos.transicionar(pedidoId, SituacaoPedido.CANCELADO, SituacaoPedido.ESTORNO_PENDENTE,
+                "Pagamento aprovado depois do cancelamento do evento; valor será estornado.", agora);
         if (compensar) {
             eventos.publishEvent(new PedidoAtualizado(pedidoId));
         }

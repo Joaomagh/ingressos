@@ -5,6 +5,7 @@ import java.util.List;
 import dev.ingressos.comum.NegocioException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -29,14 +30,20 @@ class PainelController {
                          List<PainelRepositorio.Participante> participantes) {
     }
 
+    record Cancelamento(@NotBlank(message = "Conte aos participantes o motivo.") @Size(max = 300, message = "Motivo de até 300 caracteres.") String motivo) {
+    }
+
     record LeituraQr(@NotBlank(message = "Leia ou digite o código.") String codigo) {
     }
 
     private final PainelRepositorio painel;
     private final CheckinServico checkins;
     private final CriacaoEventoServico criacao;
+    private final CancelamentoServico cancelamento;
 
-    PainelController(PainelRepositorio painel, CheckinServico checkins, CriacaoEventoServico criacao) {
+    PainelController(PainelRepositorio painel, CheckinServico checkins, CriacaoEventoServico criacao,
+                     CancelamentoServico cancelamento) {
+        this.cancelamento = cancelamento;
         this.painel = painel;
         this.checkins = checkins;
         this.criacao = criacao;
@@ -60,6 +67,14 @@ class PainelController {
         exigirDono(produtor, eventoId);
         var evento = painel.eventos(produtor).stream().filter(e -> e.id() == eventoId).findFirst().orElseThrow();
         return new DetalheEvento(evento, painel.lotes(eventoId), painel.participantes(eventoId));
+    }
+
+    @PostMapping("/eventos/{eventoId}/cancelar")
+    CancelamentoServico.Resultado cancelar(@AuthenticationPrincipal Jwt jwt, @PathVariable long eventoId,
+                                          @Valid @RequestBody Cancelamento pedido) {
+        long produtor = produtorId(jwt);
+        exigirDono(produtor, eventoId);
+        return cancelamento.cancelar(produtor, eventoId, pedido.motivo());
     }
 
     @PostMapping("/eventos/{eventoId}/checkin")

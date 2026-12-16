@@ -113,7 +113,7 @@ public class PedidoRepositorio {
                 select * from pedido
                  where pagamento_id is not null
                    and ((situacao = 'AGUARDANDO_PAGAMENTO' and criado_em < :antes)
-                     or (situacao = 'EXPIRADO' and atualizado_em > :depois))
+                     or (situacao in ('EXPIRADO', 'CANCELADO') and atualizado_em > :depois))
                  order by atualizado_em limit :limite
                 """)
                 .param("antes", odt(criadosAntesDe)).param("depois", odt(expiradosDepoisDe)).param("limite", limite)
