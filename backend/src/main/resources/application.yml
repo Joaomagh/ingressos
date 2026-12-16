@@ -2,7 +2,7 @@ spring:
   application:
     name: ingressos-api
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/ingressos}
+    url: ${DB_URL:jdbc:postgresql://localhost:55432/ingressos}
     username: ${DB_USER:ingressos}
     password: ${DB_PASSWORD:ingressos}
   threads:

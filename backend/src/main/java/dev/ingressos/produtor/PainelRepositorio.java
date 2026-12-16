@@ -47,8 +47,11 @@ class PainelRepositorio {
                                       where p.evento_id = e.id and p.situacao = 'AGUARDANDO_PAGAMENTO'), 0) as vendidos,
                        coalesce((select sum(p.quantidade) from pedido p
                                   where p.evento_id = e.id and p.situacao = 'AGUARDANDO_PAGAMENTO'), 0) as aguardando,
-                       coalesce((select sum(p.valor_centavos) from pedido p
-                                  where p.evento_id = e.id and p.situacao = 'CONFIRMADO'), 0) as receita,
+                       coalesce((select sum((l.ocupados - coalesce((select sum(p.quantidade) from pedido p
+                                                          where p.lote_id = l.id and p.situacao = 'AGUARDANDO_PAGAMENTO'), 0))
+                                         * l.preco_centavos)
+                                   from lote l join tipo_ingresso t on t.id = l.tipo_ingresso_id
+                                  where t.evento_id = e.id), 0) as receita,
                        (select count(*) from ingresso i join pedido p on p.id = i.pedido_id
                          where p.evento_id = e.id and i.situacao = 'UTILIZADO') as checkins
                   from evento e

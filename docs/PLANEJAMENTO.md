@@ -1,6 +1,6 @@
 # Planejamento técnico do MVP
 
-> Nome do produto ainda em aberto. `ingressos` é o nome provisório do repositório, dos pacotes e da interface.
+> Produto: **ingressos.dev**. Repositório e pacotes usam `ingressos`.
 
 ## Objetivo
 
@@ -89,7 +89,7 @@ A vaga já voltou para a venda e pode ter sido vendida para outra pessoa. Honrar
 | Criar pagamento | Grava o pedido **antes** e usa `Idempotency-Key: pedido-<id>`. Se a chamada falhar, o pedido fica sem `pagamento_id` e um job tenta de novo com a mesma chave |
 | Webhook | `POST /api/webhooks/credpay`. Confere `CredPay-Assinatura` (HMAC-SHA256 de `"<t>.<corpo>"`, comparação em tempo constante, recusa `t` com mais de 5 min). Grava em `webhook_recebido` por `CredPay-Entrega` (repetido → 200 sem efeito) e aplica a transição |
 | Reconciliação | Job consulta `GET /v1/pagamentos/{id}` dos pedidos aguardando há mais de 1 minuto |
-| Estorno | Job processa `ESTORNO_PENDENTE` com `POST /v1/pagamentos/{id}/estornos` e `Idempotency-Key: estorno-<id>` |
+| Estorno | Job processa `ESTORNO_PENDENTE` com `POST /v1/pagamentos/{id}/estorno` (singular, sem `Idempotency-Key`: o CredPay é idempotente pelo status, repetir devolve o mesmo estorno) |
 
 Chave e segredo só em variáveis de ambiente (`CREDPAY_API_KEY`, `CREDPAY_WEBHOOK_SECRET`). Sem chave configurada, o backend sobe com um **gateway simulado** (perfil `demo`), que aprova até R$ 1.000 e recusa acima, como o CredPay. Assim a demo local nunca depende de rede.
 

@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+/*
+ * Design system: tokens definidos UMA vez. Componentes usam só as utilidades geradas
+ * (bg-surface, text-muted, border-line...), nunca cores soltas.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #f7f7fb;
+  --surface: #ffffff;
+  --surface-2: #f0f1f6;
+  --line: #e3e5ee;
+  --ink: #12131a;
+  --muted: #5b6070;
+  --brand: #5b3df5;
+  --brand-ink: #ffffff;
+  --brand-soft: #ece8ff;
+  --accent: #0fb5a6;
+  --ok: #138a4f;
+  --ok-soft: #e3f6ec;
+  --warn: #a15c00;
+  --warn-soft: #fff2dc;
+  --danger: #c2283b;
+  --danger-soft: #fde8eb;
+  --ring: #5b3df5;
+  --shadow: 0 1px 2px rgb(18 19 26 / 0.04), 0 8px 24px rgb(18 19 26 / 0.06);
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0c0d12;
+  --surface: #14151c;
+  --surface-2: #1c1e27;
+  --line: #2a2d3a;
+  --ink: #eef0f7;
+  --muted: #9aa0b4;
+  --brand: #8b74ff;
+  --brand-ink: #0c0d12;
+  --brand-soft: #241d4d;
+  --accent: #2fd3c3;
+  --ok: #3fcf8a;
+  --ok-soft: #10291d;
+  --warn: #f0b04a;
+  --warn-soft: #2e2210;
+  --danger: #ff6b7d;
+  --danger-soft: #3a1219;
+  --ring: #a796ff;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.35);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-accent: var(--accent);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --radius-card: 1rem;
+  --radius-control: 0.75rem;
+  --shadow-card: var(--shadow);
+  --animate-entrar: entrar 180ms ease-out both;
+  --animate-pulsar: pulsar 1.4s ease-in-out infinite;
+}
+
+@keyframes entrar {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes pulsar {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+@layer base {
+  html { background: var(--bg); color: var(--ink); }
+  body { @apply font-sans antialiased min-h-dvh; }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 6px; }
+  ::selection { background: var(--brand-soft); }
+}
+
+@utility btn {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-(--radius-control) px-4 text-sm font-semibold transition duration-150 disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-primario {
+  @apply btn bg-brand text-brand-ink hover:brightness-110 active:brightness-95;
+}
+@utility btn-secundario {
+  @apply btn border border-line bg-surface text-ink hover:bg-surface-2;
+}
+@utility btn-fantasma {
+  @apply btn text-muted hover:bg-surface-2 hover:text-ink;
+}
+@utility card {
+  @apply rounded-(--radius-card) border border-line bg-surface shadow-card;
+}
+@utility campo {
+  @apply min-h-11 w-full rounded-(--radius-control) border border-line bg-surface px-3 text-base text-ink placeholder:text-muted transition duration-150 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30;
+}
+@utility rotulo {
+  @apply mb-1.5 block text-sm font-medium text-ink;
+}
+@utility selo {
+  @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold;
+}
+@utility skeleton {
+  @apply animate-pulsar rounded-md bg-surface-2;
+}
+@utility container-app {
+  @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}
