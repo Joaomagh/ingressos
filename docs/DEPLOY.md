@@ -1,36 +1,76 @@
 # Deploy
 
-Tudo roda em **uma máquina** com Docker: Caddy (site + HTTPS automático + proxy da API), a API Spring Boot e o PostgreSQL. Serve igual para Oracle Cloud Always Free ou para uma VPS. Nada dorme: os containers sobem com a máquina (`restart: unless-stopped`).
+Uma máquina roda vários projetos do portfólio, cada um no seu subdomínio. Na frente fica um **Caddy de borda**, o único com portas abertas: ele emite o HTTPS de todos e manda cada endereço para o projeto certo. Testado para Oracle Cloud Always Free (ARM); serve igual para qualquer VPS x86.
 
 ```
-internet ──443──▶ Caddy (web) ──/api/*──▶ api:8080 ──▶ postgres:5432
-                     └── arquivos do Angular
+internet ──443──▶ Caddy de borda ──ingressos.seudominio.dev──▶ web (Caddy) ──/api/*──▶ api ──▶ postgres
+                    (deploy/borda)  ──petdoc.seudominio.dev───▶ …
 ```
 
-Medido localmente: cerca de 320 MB de RAM no total, imagens de 359 MB (API) e 92 MB (web).
+As imagens não são compiladas no servidor: o workflow **Imagens** publica `ghcr.io/joaomagh/ingressos-api` e `-web` em amd64 e arm64 a cada merge na `main`. O servidor só baixa e reinicia.
 
-## Passo a passo
+Medido localmente: cerca de 320 MB de RAM para o ingressos inteiro.
 
-1. **Máquina**: Ubuntu 24.04 com 1 GB de RAM ou mais. Na Oracle, a instância Ampere A1 (ARM) do plano grátis sobra; as imagens usadas existem para ARM.
-2. **Portas**: libere 80 e 443 (TCP) e 443 (UDP) no firewall da nuvem e no da máquina.
-   Na Oracle, além da *Security List*, o Ubuntu vem com regras no iptables:
-   ```bash
-   sudo iptables -I INPUT 6 -p tcp -m multiport --dports 80,443 -j ACCEPT
-   sudo iptables -I INPUT 6 -p udp --dport 443 -j ACCEPT
-   sudo netfilter-persistent save
-   ```
-3. **Docker**: `curl -fsSL https://get.docker.com | sh` e `sudo usermod -aG docker $USER`.
-4. **DNS**: crie um registro `A` do seu domínio apontando para o IP público.
-5. **Código e segredos**:
-   ```bash
-   git clone https://github.com/Joaomagh/ingressos.git && cd ingressos
-   cp .env.example .env
-   # edite: DOMINIO, DB_PASSWORD (forte), JWT_SECRET (openssl rand -base64 48),
-   #        CREDPAY_API_KEY e CREDPAY_WEBHOOK_SECRET
-   chmod 600 .env
-   ```
-6. **Subir**: `docker compose -f compose.prod.yml up -d --build`
-7. **Webhook no CredPay**: cadastre `https://SEU_DOMINIO/api/webhooks/credpay` e copie o segredo (`whsec_...`) para o `.env`. Depois `docker compose -f compose.prod.yml up -d` de novo.
+## 1. Máquina
+
+**Oracle Always Free**: Compute → Instances → Create instance.
+- Imagem *Canonical Ubuntu* (LTS mais nova), shape **Ampere VM.Standard.A1.Flex** com 2 OCPU e 12 GB (selo *Always Free-eligible*), disco de 100 GB, VPU 10.
+- Rede nova com **subnet pública** e IP público. Se o IP não vier, adicione depois em *Attached VNICs → IPv4 Addresses → Edit → Ephemeral public IP*.
+- Chave SSH: a sua `.pub` (`ssh-keygen -t ed25519 -f ~/.ssh/oracle`).
+- **Out of host capacity** = falta de vaga na região. Salve como *stack* e tente de novo mais tarde (Resource Manager → Stacks → Apply).
+- Na Security List da subnet, adicione regras de entrada `0.0.0.0/0` TCP 80 e 443 (e UDP 443, opcional).
+
+**Qualquer VPS**: Ubuntu LTS, 2 GB de RAM ou mais, sua chave SSH.
+
+## 2. Preparar o servidor (uma vez)
+
+```bash
+ssh -i ~/.ssh/oracle ubuntu@IP
+curl -fsSL https://raw.githubusercontent.com/Joaomagh/ingressos/main/deploy/preparar-servidor.sh -o preparar.sh
+less preparar.sh          # leia antes de rodar
+sudo bash preparar.sh
+exit                      # entre de novo para usar o docker sem sudo
+```
+
+O [script](../deploy/preparar-servidor.sh) faz:
+- atualizações de segurança automáticas, com reinício às 4h quando o kernel pede;
+- firewall com SSH, 80 e 443 (iptables nas imagens da Oracle, ufw nas outras) e fail2ban;
+- 2 GB de swap;
+- Docker com logs rotativos e a rede `borda`;
+- SSH só com chave (se houver uma cadastrada);
+- backup diário dos bancos às 3h30 em `/opt/backups`, guardando 7 dias.
+
+## 3. DNS
+
+No seu provedor de domínio, crie um registro `A` para cada subdomínio (ex.: `ingressos`) apontando para o IP do servidor.
+
+## 4. Caddy de borda (uma vez)
+
+```bash
+git clone https://github.com/Joaomagh/ingressos.git /opt/ingressos
+cp -r /opt/ingressos/deploy/borda/. /opt/borda/
+cd /opt/borda
+cp .env.example .env      # INGRESSOS_HOST=ingressos.seudominio.dev
+docker compose up -d
+```
+
+Para um projeto novo: descomente o bloco dele no `Caddyfile`, ponha o endereço no `.env` e rode `docker compose up -d && docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile`.
+
+## 5. Subir o ingressos
+
+```bash
+cd /opt/ingressos
+cp .env.example .env
+# edite: DOMINIO=ingressos.seudominio.dev, DB_PASSWORD (forte),
+#        JWT_SECRET (openssl rand -base64 48), CREDPAY_API_KEY e CREDPAY_WEBHOOK_SECRET.
+chmod 600 .env
+docker compose -f compose.prod.yml pull
+docker compose -f compose.prod.yml up -d
+```
+
+Se o `pull` der *unauthorized*, a imagem está privada no GitHub: em *github.com/Joaomagh → Packages → ingressos-api (e -web) → Package settings*, mude a visibilidade para **Public**.
+
+**Webhook no CredPay**: cadastre `https://SEU_DOMINIO/api/webhooks/credpay`, copie o segredo (`whsec_...`) para o `.env` e rode o `up -d` de novo.
 
 ## Conferir
 
@@ -44,14 +84,27 @@ Sem `CREDPAY_API_KEY`, a API usa o gateway simulado: a demo funciona mesmo sem o
 
 ## Atualizar
 
+Depois de um merge na `main`, quando o workflow **Imagens** terminar:
+
 ```bash
-git pull && docker compose -f compose.prod.yml up -d --build
+cd /opt/ingressos && git pull
+docker compose -f compose.prod.yml pull && docker compose -f compose.prod.yml up -d
 ```
 
-As migrações do Flyway rodam sozinhas na subida da API.
+As migrações do Flyway rodam sozinhas na subida da API. Para voltar a uma versão anterior: `VERSAO=<sha do commit> docker compose -f compose.prod.yml up -d`.
 
-## Backup do banco
+## Backup
+
+Automático todo dia às 3h30 em `/opt/backups`. Para fazer na hora: `sudo backup-bancos`.
+
+Os arquivos ficam no mesmo disco do servidor. De vez em quando, copie para fora:
 
 ```bash
-docker compose -f compose.prod.yml exec -T postgres pg_dump -U "$DB_USER" ingressos | gzip > backup-$(date +%F).sql.gz
+scp -i ~/.ssh/oracle 'ubuntu@IP:/opt/backups/*.sql.gz' .
+```
+
+Restaurar:
+
+```bash
+gunzip -c ingressos-postgres-1-AAAA-MM-DD.sql.gz | docker compose -f compose.prod.yml exec -T postgres sh -c 'psql -U "$POSTGRES_USER" "$POSTGRES_DB"'
 ```

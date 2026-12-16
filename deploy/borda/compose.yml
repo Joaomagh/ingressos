@@ -1,0 +1,31 @@
+# Caddy de borda: o único container com portas abertas na máquina.
+# Emite o HTTPS de todos os subdomínios e manda cada um para o projeto certo.
+# No servidor fica em /opt/borda. Depois de editar o Caddyfile ou o .env:
+#   docker compose up -d && docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile
+name: borda
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    mem_limit: 128m
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - dados:/data
+      - config:/config
+    networks: [borda]
+
+networks:
+  borda:
+    external: true
+
+volumes:
+  dados:
+  config:
