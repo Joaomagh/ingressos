@@ -1,0 +1,169 @@
+<div class="container-app max-w-3xl py-8">
+  <a routerLink="/produtor" class="btn-fantasma -ml-3 mb-2"><app-icone nome="voltar" [tamanho]="16" /> Painel</a>
+  <h1 class="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Novo evento</h1>
+  <p class="text-muted">Ele vai direto para a vitrine. Os lotes vendem em ordem: o próximo abre quando o anterior esgota.</p>
+
+  <form class="mt-6 space-y-6" [formGroup]="form" (submit)="publicar($event)" novalidate>
+    @if ((tentou() && problemas().length) || erroServidor()) {
+      <div id="problemas" tabindex="-1" role="alert" class="rounded-xl border border-danger/40 bg-danger-soft p-4 text-sm text-danger">
+        <p class="font-semibold">Falta pouco:</p>
+        <ul class="mt-1 list-disc pl-5">
+          @for (p of tentou() ? problemas() : []; track p) { <li>{{ p }}</li> }
+          @if (erroServidor(); as e) {
+            @if (e.campos) { @for (c of e.campos | keyvalue; track c.key) { <li>{{ c.value }}</li> } }
+            @else { <li>{{ e.mensagem }}</li> }
+          }
+        </ul>
+      </div>
+    }
+
+    <section class="card space-y-4 p-5">
+      <h2 class="font-semibold text-ink">Sobre o evento</h2>
+      <div>
+        <label class="rotulo" for="titulo">Título</label>
+        <input id="titulo" class="campo" formControlName="titulo" placeholder="Meetup de Java em Fortaleza" [attr.aria-invalid]="invalido(form.controls.titulo)" />
+        @if (invalido(form.controls.titulo)) { <p class="mt-1 text-sm text-danger">De 5 a 160 caracteres.</p> }
+      </div>
+      <div>
+        <label class="rotulo" for="resumo">Resumo</label>
+        <input id="resumo" class="campo" formControlName="resumo" placeholder="Uma frase que aparece no card da vitrine" [attr.aria-invalid]="invalido(form.controls.resumo)" />
+        @if (invalido(form.controls.resumo)) { <p class="mt-1 text-sm text-danger">Escreva um resumo de até 300 caracteres.</p> }
+      </div>
+      <div>
+        <label class="rotulo" for="descricao">Descrição</label>
+        <textarea id="descricao" class="campo min-h-28 py-2" formControlName="descricao" [attr.aria-invalid]="invalido(form.controls.descricao)"></textarea>
+        @if (invalido(form.controls.descricao)) { <p class="mt-1 text-sm text-danger">Descreva o evento.</p> }
+      </div>
+      <div>
+        <label class="rotulo" for="categoria">Categoria</label>
+        <select id="categoria" class="campo" formControlName="categoria">
+          @for (c of categorias; track c) { <option [value]="c">{{ c }}</option> }
+        </select>
+      </div>
+    </section>
+
+    <section class="card space-y-4 p-5">
+      <h2 class="font-semibold text-ink">Quando e onde</h2>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="rotulo" for="inicio">Começa</label>
+          <input id="inicio" type="datetime-local" class="campo" formControlName="inicio" [attr.aria-invalid]="invalido(form.controls.inicio)" />
+        </div>
+        <div>
+          <label class="rotulo" for="fim">Termina</label>
+          <input id="fim" type="datetime-local" class="campo" formControlName="fim" [attr.aria-invalid]="invalido(form.controls.fim)" />
+        </div>
+      </div>
+      <fieldset>
+        <legend class="rotulo">Formato</legend>
+        <div class="flex flex-wrap gap-2">
+          @for (f of formatos; track f.valor) {
+            <label class="btn-secundario cursor-pointer has-checked:border-brand has-checked:bg-brand/10 has-checked:text-ink">
+              <input type="radio" class="sr-only" formControlName="formato" [value]="f.valor" /> {{ f.rotulo }}
+            </label>
+          }
+        </div>
+      </fieldset>
+      @if (!online()) {
+        <div class="grid gap-4 sm:grid-cols-[1fr_1fr_100px]">
+          <div>
+            <label class="rotulo" for="local">Local</label>
+            <input id="local" class="campo" formControlName="localNome" placeholder="Auditório, coworking…" />
+          </div>
+          <div>
+            <label class="rotulo" for="cidade">Cidade</label>
+            <input id="cidade" class="campo" formControlName="cidade" [attr.aria-invalid]="tentou() && !form.controls.cidade.value.trim()" />
+          </div>
+          <div>
+            <label class="rotulo" for="uf">UF</label>
+            <select id="uf" class="campo" formControlName="uf">
+              @for (u of ufs; track u) { <option [value]="u">{{ u }}</option> }
+            </select>
+          </div>
+        </div>
+      }
+    </section>
+
+    <section class="card space-y-4 p-5" formArrayName="tipos">
+      <div class="flex items-baseline justify-between gap-3">
+        <h2 class="font-semibold text-ink">Ingressos</h2>
+        <p class="text-sm text-muted tabular-nums">{{ capacidade() }} vagas no total @if (gratuito()) { · gratuito }</p>
+      </div>
+      @for (tipo of tipos.controls; track tipo; let i = $index) {
+        <div class="rounded-xl border border-line p-4" [formGroupName]="i">
+          <div class="grid gap-3 sm:grid-cols-[1fr_140px_auto] sm:items-end">
+            <div>
+              <label class="rotulo" [for]="'tipo-' + i">Tipo de ingresso</label>
+              <input [id]="'tipo-' + i" class="campo" formControlName="nome" placeholder="Inscrição, Passe completo…" [attr.aria-invalid]="invalido(tipo.controls.nome)" />
+            </div>
+            <div>
+              <label class="rotulo" [for]="'limite-' + i">Máx. por pedido</label>
+              <input [id]="'limite-' + i" type="number" min="1" max="10" class="campo" formControlName="limitePorPedido" [attr.aria-invalid]="invalido(tipo.controls.limitePorPedido)" />
+            </div>
+            @if (tipos.length > 1) {
+              <button type="button" class="btn-fantasma" (click)="remover(tipos, i)" [attr.aria-label]="'Remover o tipo ' + (i + 1)"><app-icone nome="x" [tamanho]="16" /></button>
+            }
+          </div>
+
+          <div class="mt-4 space-y-2" formArrayName="lotes">
+            @for (lote of lotes(i).controls; track lote; let j = $index) {
+              <div class="grid grid-cols-[1fr_1fr_1fr_auto] items-end gap-2" [formGroupName]="j">
+                <div>
+                  <label class="text-xs text-muted" [for]="'lote-' + i + '-' + j">Lote</label>
+                  <input [id]="'lote-' + i + '-' + j" class="campo" formControlName="nome" [attr.aria-invalid]="invalido(lote.controls.nome)" />
+                </div>
+                <div>
+                  <label class="text-xs text-muted" [for]="'preco-' + i + '-' + j">Preço (R$)</label>
+                  <input [id]="'preco-' + i + '-' + j" class="campo tabular-nums" inputmode="decimal" formControlName="preco" placeholder="0 = grátis" [attr.aria-invalid]="invalido(lote.controls.preco)" />
+                </div>
+                <div>
+                  <label class="text-xs text-muted" [for]="'qtd-' + i + '-' + j">Vagas</label>
+                  <input [id]="'qtd-' + i + '-' + j" type="number" min="1" class="campo tabular-nums" formControlName="quantidade" [attr.aria-invalid]="invalido(lote.controls.quantidade)" />
+                </div>
+                <button type="button" class="btn-fantasma px-3" [disabled]="lotes(i).length === 1" (click)="remover(lotes(i), j)" [attr.aria-label]="'Remover o lote ' + (j + 1)"><app-icone nome="x" [tamanho]="16" /></button>
+              </div>
+            }
+            @if (lotes(i).length < 5) {
+              <button type="button" class="btn-fantasma -ml-3 text-sm" (click)="adicionarLote(i)"><app-icone nome="mais" [tamanho]="14" /> Lote</button>
+            }
+          </div>
+        </div>
+      }
+      @if (tipos.length < 5) {
+        <button type="button" class="btn-secundario" (click)="adicionarTipo()"><app-icone nome="mais" [tamanho]="16" /> Tipo de ingresso</button>
+      }
+      <p class="text-xs text-muted">Pagamentos passam pelo CredPay em modo demonstração: até {{ fmt.dinheiro(100000) }} são aprovados.</p>
+    </section>
+
+    <section class="card space-y-3 p-5" formArrayName="atividades">
+      <div class="flex items-baseline justify-between">
+        <h2 class="font-semibold text-ink">Agenda <span class="text-sm font-normal text-muted">(opcional)</span></h2>
+      </div>
+      @for (a of atividades.controls; track a; let i = $index) {
+        <div class="grid gap-2 sm:grid-cols-[180px_1fr_1fr_auto] sm:items-end" [formGroupName]="i">
+          <div>
+            <label class="text-xs text-muted" [for]="'ativ-hora-' + i">Horário</label>
+            <input [id]="'ativ-hora-' + i" type="datetime-local" class="campo" formControlName="inicio" />
+          </div>
+          <div>
+            <label class="text-xs text-muted" [for]="'ativ-titulo-' + i">Atividade</label>
+            <input [id]="'ativ-titulo-' + i" class="campo" formControlName="titulo" [attr.aria-invalid]="invalido(a.controls['titulo'])" />
+          </div>
+          <div>
+            <label class="text-xs text-muted" [for]="'ativ-pessoa-' + i">Quem apresenta</label>
+            <input [id]="'ativ-pessoa-' + i" class="campo" formControlName="palestrante" />
+          </div>
+          <button type="button" class="btn-fantasma px-3" (click)="remover(atividades, i)" [attr.aria-label]="'Remover a atividade ' + (i + 1)"><app-icone nome="x" [tamanho]="16" /></button>
+        </div>
+      }
+      <button type="button" class="btn-fantasma -ml-3 text-sm" (click)="adicionarAtividade()"><app-icone nome="mais" [tamanho]="14" /> Atividade</button>
+    </section>
+
+    <div class="flex justify-end gap-2">
+      <a routerLink="/produtor" class="btn-fantasma">Cancelar</a>
+      <button type="submit" class="btn-primario" [disabled]="enviando()">
+        @if (enviando()) { Publicando… } @else { Publicar evento <app-icone nome="seta" [tamanho]="16" /> }
+      </button>
+    </div>
+  </form>
+</div>

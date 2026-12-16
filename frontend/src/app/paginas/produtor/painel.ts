@@ -21,6 +21,7 @@ import { ROTULO_SITUACAO, porcentagem } from './rotulos';
           <h1 class="text-2xl font-bold tracking-tight text-ink sm:text-3xl">{{ resumo.value()?.produtor ?? sessao.produtor() }}</h1>
         </div>
         <div class="flex gap-2">
+          <a routerLink="/produtor/eventos/novo" class="btn-primario"><app-icone nome="mais" [tamanho]="16" /> Novo evento</a>
           <button class="btn-secundario" (click)="resumo.reload()" [disabled]="resumo.isLoading()">Atualizar</button>
           <button class="btn-fantasma" (click)="sair()"><app-icone nome="sair" [tamanho]="16" /> Sair</button>
         </div>

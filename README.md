@@ -84,9 +84,9 @@ Roteiro rápido para ver tudo:
 ### Testes
 
 ```bash
-cd backend && ./mvnw verify               # 9 unitários + 28 de integração (Testcontainers)
-cd frontend && npx ng test --watch=false  # 12 testes (Vitest)
-cd frontend && npm run e2e                # 12 testes ponta a ponta (Playwright, desktop e celular)
+cd backend && ./mvnw verify               # 42 testes: unitários + integração com Testcontainers
+cd frontend && npx ng test --watch=false  # 14 testes (Vitest)
+cd frontend && npm run e2e                # 14 testes ponta a ponta (Playwright, desktop e celular)
 ```
 
 ## Documentação

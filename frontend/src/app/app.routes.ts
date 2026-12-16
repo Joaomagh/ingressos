@@ -12,6 +12,7 @@ export const routes: Routes = [
     canActivate: [exigeProdutor],
     children: [
       { path: '', title: 'Painel · ingressos.dev', loadComponent: () => import('./paginas/produtor/painel').then((m) => m.Painel) },
+      { path: 'eventos/novo', title: 'Novo evento · Painel', loadComponent: () => import('./paginas/produtor/novo-evento').then((m) => m.NovoEventoPagina) },
       { path: 'eventos/:id', title: 'Evento · Painel', loadComponent: () => import('./paginas/produtor/evento-painel').then((m) => m.EventoPainelPagina) },
       { path: 'eventos/:id/checkin', title: 'Check-in · Painel', loadComponent: () => import('./paginas/produtor/checkin').then((m) => m.Checkin) },
     ],
