@@ -35,8 +35,9 @@ Legenda: ✅ feito · 🚧 em andamento · ⬜ a fazer. Cada item vira uma branc
 
 ## Fase 3: entrega
 
-- 🚧 **E3.1** README de portfólio: o que faz, desafios resolvidos, diagrama, como rodar. Prints prontos; falta o GIF (depois do deploy).
-- ⬜ **E3.2** Deploy (Oracle Cloud Always Free ou VPS) + webhook real do CredPay.
+- ✅ **E3.1** README de portfólio: o que faz, desafios resolvidos, diagrama, como rodar, prints, link da demo e GIF gravado na URL publicada.
+- ✅ **E3.2** Deploy no Oracle Cloud Always Free (VM ARM, 16/12/2026): Caddy de borda com HTTPS, imagens multi-arquitetura no GHCR, backup diário do banco.
+- ⬜ **E3.2b** Ligar o CredPay de verdade: chave e segredo do webhook no `.env` do servidor, webhook cadastrado em `/api/webhooks/credpay`.
 - ⬜ **E3.3** Roteiro de QA manual na URL publicada.
 
 ## Fase 4: depois do MVP (em andamento, sem depender de decisão)
@@ -51,5 +52,5 @@ Ideias para depois: vários produtores com cadastro · certificado em PDF · log
 ## Decisões pendentes (com o João)
 
 - ~~Nome do produto~~: **ingressos.dev** (decidido em 13/12/2026).
-- Hospedagem (Oracle Always Free × VPS).
+- ~~Hospedagem~~: **Oracle Cloud Always Free** (decidido em 15/12/2026).
 - Spartan UI ou só Tailwind + componentes próprios (o MVP começa com Tailwind + componentes próprios em cima dos tokens; Spartan pode entrar depois).
