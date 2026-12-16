@@ -60,3 +60,55 @@ jobs:
       - uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  e2e:
+    name: E2E (Playwright)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: ingressos
+          POSTGRES_USER: ingressos
+          POSTGRES_PASSWORD: ingressos
+        ports: ['55432:5432']
+        options: >-
+          --health-cmd "pg_isready -U ingressos" --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - id: tem
+        run: echo "e2e=${{ hashFiles('frontend/playwright.config.ts') != '' }}" >> "$GITHUB_OUTPUT"
+      - if: steps.tem.outputs.e2e == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - if: steps.tem.outputs.e2e == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Sobe a API (gateway simulado)
+        if: steps.tem.outputs.e2e == 'true'
+        working-directory: backend
+        run: |
+          ./mvnw -B -q package -DskipTests
+          nohup java -jar target/ingressos-api-*.jar > ../api.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf localhost:8080/actuator/health && break; sleep 2; done
+      - name: Testes ponta a ponta
+        if: steps.tem.outputs.e2e == 'true'
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-relatorio
+          path: |
+            frontend/playwright-report
+            api.log
+          retention-days: 7
