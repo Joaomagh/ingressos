@@ -5,4 +5,4 @@ useDefault = true
 
 [allowlist]
 description = "Valores falsos de exemplo"
-paths = ['''\.env\.example$''']
+paths = ['''\.env\.example$''', '''src/test/resources/.*\.ya?ml$''']
