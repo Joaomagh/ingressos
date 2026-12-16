@@ -5,7 +5,7 @@ ingressos:
     webhook-secret: whsec_teste
   jobs:
     # Nos testes os jobs são chamados à mão
-    intervalo-expiracao: 1h
-    intervalo-reconciliacao: 1h
-    intervalo-estornos: 1h
-    intervalo-pagamentos-pendentes: 1h
+    intervalo-expiracao: PT1H
+    intervalo-reconciliacao: PT1H
+    intervalo-estornos: PT1H
+    intervalo-pagamentos-pendentes: PT1H
