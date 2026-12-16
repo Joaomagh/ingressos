@@ -170,7 +170,11 @@ class PagamentoIT {
 
     @Test
     void expiracaoEAprovacaoAoMesmoTempoNuncaLiberamAVagaDuasVezes() throws Exception {
-        for (int rodada = 0; rodada < 15; rodada++) {
+        int rodadas = 15;
+        // Uma vaga por rodada: se a aprovação ganhar sempre, o lote não pode esgotar no meio do teste.
+        cenario = fixtures.evento(5, new int[] {5000, rodadas});
+        int confirmadas = 0;
+        for (int rodada = 0; rodada < rodadas; rodada++) {
             Pedido p = pedidoPago(1);
             fixtures.vencerPrazo(p.id());
             var largada = new CountDownLatch(1);
@@ -182,12 +186,13 @@ class PagamentoIT {
             String situacao = fixtures.situacao(p.id());
             assertThat(situacao).isIn("CONFIRMADO", "ESTORNO_PENDENTE");
             if (situacao.equals("CONFIRMADO")) {
+                confirmadas++;
                 assertThat(fixtures.ingressos(p.id())).isEqualTo(1);
             } else {
                 assertThat(fixtures.ingressos(p.id())).isZero();
             }
         }
-        long confirmados = fixtures.ocupados(cenario.lotes()[0]);
-        assertThat(confirmados).isBetween(0L, 10L);
+        // Cada vaga ocupada corresponde a um pedido confirmado: nenhuma liberada duas vezes, nenhuma perdida.
+        assertThat(fixtures.ocupados(cenario.lotes()[0])).isEqualTo(confirmadas);
     }
 }
