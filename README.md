@@ -84,5 +84,6 @@ cd frontend && npx ng test --watch=false  # 12 testes (Vitest)
 
 - [Planejamento](docs/PLANEJAMENTO.md): arquitetura, modelo de dados, máquina de estados, integração com o CredPay.
 - [Backlog](docs/BACKLOG.md): o que já foi feito e o que vem depois.
+- [Deploy](docs/DEPLOY.md): produção em uma máquina com Docker e HTTPS automático.
 
 Todos os eventos, pessoas e organizações dos dados de exemplo são fictícios.
