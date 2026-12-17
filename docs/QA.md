@@ -79,4 +79,4 @@ docker compose -f compose.prod.yml logs api | grep -E "via |Webhook"    # pedido
 
 | Data | Versão (commit) | Quem | Resultado | Observações |
 |---|---|---|---|---|
-| | | | | |
+| 17/12/2026 | eae0e14 | Claude (Playwright, passos 1–6) + João (passo 7) | ✅ Passou | Pedidos: grátis AP7H-UDF6; aprovado KFNG-76NK; recusado N243-QSKN; evento de QA "QA 17/12/2026 4980" criado, compra 4EAW-9SBU aprovada e estornada no cancelamento. Todos confirmados "via webhook" no log; estorno "via estorno" + webhook. Nenhum ERROR. |
