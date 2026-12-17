@@ -75,4 +75,4 @@ jobs:
           DB_USER=x DB_PASSWORD=x JWT_SECRET=x DOMINIO=x docker compose -f compose.prod.yml config -q
           docker compose -f deploy/borda/compose.yml config -q
       - name: Script do servidor
-        run: shellcheck deploy/preparar-servidor.sh
+        run: shellcheck deploy/preparar-servidor.sh deploy/atualizar.sh
