@@ -1,9 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Api } from '../../core/api';
-import { dia, horario, onde, precoOuGratis, rotuloFormato } from '../../core/formatos';
+import { canhoto, horario, onde, precoOuGratis } from '../../core/formatos';
 import { ErroApi, EventoResumo } from '../../core/modelos';
-import { CapaEvento } from '../../shared/capa-evento';
 import { EstadoVazio } from '../../shared/estado-vazio';
 import { Icone } from '../../shared/icone';
 
@@ -12,7 +11,7 @@ type Filtro = 'todos' | 'presencial' | 'online' | 'gratuitos';
 @Component({
   selector: 'app-vitrine',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, CapaEvento, EstadoVazio, Icone],
+  imports: [RouterLink, EstadoVazio, Icone],
   templateUrl: './vitrine.html',
 })
 export class Vitrine {
@@ -44,7 +43,7 @@ export class Vitrine {
     });
   });
 
-  protected readonly fmt = { dia, horario, onde, precoOuGratis, rotuloFormato };
+  protected readonly fmt = { canhoto, horario, onde, precoOuGratis };
 
   constructor() {
     this.carregar();

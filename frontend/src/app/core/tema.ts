@@ -22,8 +22,8 @@ export class TemaService {
 
   private inicial(): Tema {
     const salvo = localStorage.getItem(CHAVE) as Tema | null;
-    if (salvo) return salvo;
-    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro';
+    // O claro é o padrão; o escuro fica a um clique no cabeçalho.
+    return salvo ?? 'claro';
   }
 
   private aplicar(tema: Tema): void {

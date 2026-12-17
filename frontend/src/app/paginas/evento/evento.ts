@@ -5,14 +5,13 @@ import { Router, RouterLink } from '@angular/router';
 import { Api } from '../../core/api';
 import { dinheiro, horario, onde, precoOuGratis, quando, rotuloFormato } from '../../core/formatos';
 import { ErroApi, TipoIngresso } from '../../core/modelos';
-import { CapaEvento } from '../../shared/capa-evento';
 import { EstadoVazio } from '../../shared/estado-vazio';
 import { Icone } from '../../shared/icone';
 
 @Component({
   selector: 'app-evento',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, CapaEvento, EstadoVazio, Icone],
+  imports: [RouterLink, EstadoVazio, Icone],
   templateUrl: './evento.html',
 })
 export class EventoPagina {
