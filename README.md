@@ -12,7 +12,7 @@ O pagamento passa pelo [CredPay](https://credpay.joaomagdev.workers.dev), um gat
 
 ![Compra na demo publicada: escolher ingresso, pagar e ver o pedido confirmado ao vivo com o QR code](docs/prints/demo.gif)
 
-<sub>Roda numa VM ARM do Oracle Cloud (Always Free) junto com outros projetos, atrás de um Caddy com HTTPS automático. Passo a passo em [docs/DEPLOY.md](docs/DEPLOY.md).</sub>
+<sub>Roda numa VM ARM do Oracle Cloud (Always Free) junto com outros projetos, atrás de um Caddy com HTTPS automático. Passo a passo em [docs/DEPLOY.md](docs/DEPLOY.md); roteiro de conferência em [docs/QA.md](docs/QA.md).</sub>
 
 | Vitrine | Pedido confirmado ao vivo |
 |---|---|
