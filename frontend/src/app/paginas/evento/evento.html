@@ -9,8 +9,8 @@
   } @else if (evento.value(); as e) {
     <div class="grid gap-8 lg:grid-cols-[1fr_380px]">
       <article class="animate-entrar">
-        <app-capa-evento class="card aspect-[21/9] overflow-hidden" [slug]="e.slug" [titulo]="e.titulo" [categoria]="e.categoria" />
-        <h1 class="mt-6 text-3xl font-bold tracking-tight text-balance text-ink sm:text-4xl">{{ e.titulo }}</h1>
+        <p class="text-xs font-semibold tracking-widest text-brand uppercase">{{ e.categoria }}</p>
+        <h1 class="mt-2 text-3xl font-bold tracking-tight text-balance text-ink sm:text-4xl">{{ e.titulo }}</h1>
         <p class="mt-2 text-lg text-muted">{{ e.resumo }}</p>
 
         <dl class="mt-6 grid gap-3 sm:grid-cols-2">

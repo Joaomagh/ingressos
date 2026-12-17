@@ -30,6 +30,14 @@ export function dia(iso: string): string {
   return dataCurta.format(new Date(iso)).replace('.', '');
 }
 
+const partes = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', weekday: 'short', timeZone: 'America/Fortaleza' });
+
+/** Pedaços da data para o canhoto do ingresso: { dia: "18", mes: "dez", semana: "sex" }. */
+export function canhoto(iso: string): { dia: string; mes: string; semana: string } {
+  const p = Object.fromEntries(partes.formatToParts(new Date(iso)).map((x) => [x.type, x.value.replace('.', '')]));
+  return { dia: p['day'], mes: p['month'], semana: p['weekday'] };
+}
+
 export function horario(iso: string): string {
   return hora.format(new Date(iso));
 }

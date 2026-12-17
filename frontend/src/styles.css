@@ -7,46 +7,46 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg: #f7f7fb;
+  --bg: #fafaf9;
   --surface: #ffffff;
-  --surface-2: #f0f1f6;
-  --line: #e3e5ee;
-  --ink: #12131a;
-  --muted: #5b6070;
-  --brand: #5b3df5;
+  --surface-2: #f4f3f1;
+  --line: #e7e5e2;
+  --ink: #1c1917;
+  --muted: #5f5a55;
+  --brand: #c8460d;
   --brand-ink: #ffffff;
-  --brand-soft: #ece8ff;
-  --accent: #0fb5a6;
-  --ok: #138a4f;
-  --ok-soft: #e3f6ec;
-  --warn: #a15c00;
-  --warn-soft: #fff2dc;
-  --danger: #c2283b;
-  --danger-soft: #fde8eb;
-  --ring: #5b3df5;
-  --shadow: 0 1px 2px rgb(18 19 26 / 0.04), 0 8px 24px rgb(18 19 26 / 0.06);
+  --brand-soft: #fdeee4;
+  --accent: #1c1917;
+  --ok: #15803d;
+  --ok-soft: #e6f4ea;
+  --warn: #8a5a00;
+  --warn-soft: #fff4d6;
+  --danger: #b91c1c;
+  --danger-soft: #fdeaea;
+  --ring: #c8460d;
+  --shadow: 0 1px 2px rgb(28 25 23 / 0.05);
   color-scheme: light;
 }
 
 .dark {
-  --bg: #0c0d12;
-  --surface: #14151c;
-  --surface-2: #1c1e27;
-  --line: #2a2d3a;
-  --ink: #eef0f7;
-  --muted: #9aa0b4;
-  --brand: #8b74ff;
-  --brand-ink: #0c0d12;
-  --brand-soft: #241d4d;
-  --accent: #2fd3c3;
-  --ok: #3fcf8a;
-  --ok-soft: #10291d;
+  --bg: #121110;
+  --surface: #1b1a18;
+  --surface-2: #252320;
+  --line: #34312d;
+  --ink: #f2efea;
+  --muted: #a8a29c;
+  --brand: #f0803c;
+  --brand-ink: #1a0f08;
+  --brand-soft: #3a2012;
+  --accent: #f2efea;
+  --ok: #4ade80;
+  --ok-soft: #12261a;
   --warn: #f0b04a;
   --warn-soft: #2e2210;
-  --danger: #ff6b7d;
-  --danger-soft: #3a1219;
-  --ring: #a796ff;
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.35);
+  --danger: #f87171;
+  --danger-soft: #3a1414;
+  --ring: #f0803c;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
   color-scheme: dark;
 }
 
@@ -69,8 +69,8 @@
   --color-danger-soft: var(--danger-soft);
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --radius-card: 1rem;
-  --radius-control: 0.75rem;
+  --radius-card: 0.75rem;
+  --radius-control: 0.5rem;
   --shadow-card: var(--shadow);
   --animate-entrar: entrar 180ms ease-out both;
   --animate-pulsar: pulsar 1.4s ease-in-out infinite;
@@ -107,6 +107,19 @@
 }
 @utility card {
   @apply rounded-(--radius-card) border border-line bg-surface shadow-card;
+}
+/* Card em forma de ingresso: canhoto com a data, picote tracejado e dois furos nas bordas. */
+@utility canhoto {
+  @apply relative rounded-(--radius-card) border border-line bg-surface shadow-card;
+}
+@utility picote {
+  @apply relative w-0 shrink-0 border-l-2 border-dashed border-line;
+  &::before, &::after {
+    content: "";
+    @apply absolute left-[-9px] h-4 w-4 rounded-full border border-line bg-bg;
+  }
+  &::before { top: -9px; clip-path: inset(50% 0 0 0); }
+  &::after { bottom: -9px; clip-path: inset(0 0 50% 0); }
 }
 @utility campo {
   @apply min-h-11 w-full rounded-(--radius-control) border border-line bg-surface px-3 text-base text-ink placeholder:text-muted transition duration-150 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30;
