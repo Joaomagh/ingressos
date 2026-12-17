@@ -19,6 +19,9 @@ import dev.ingressos.pedidos.PedidoRepositorio;
 import dev.ingressos.pedidos.PedidoServico;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
@@ -86,6 +89,20 @@ class PagamentoIT {
 
         assertThat(fixtures.situacao(p.id())).isEqualTo("CONFIRMADO");
         assertThat(fixtures.ingressos(p.id())).isEqualTo(2);
+    }
+
+    @Test
+    @ExtendWith(OutputCaptureExtension.class)
+    void logDizPorQualCaminhoOPagamentoFoiConfirmado(CapturedOutput saida) throws Exception {
+        Pedido p = pedidoPago(1);
+        String entrega = UUID.randomUUID().toString();
+
+        webhook(entrega, p.pagamentoId(), "APROVADO", null).andExpect(status().isOk());
+
+        assertThat(saida.getOut())
+                .contains("Webhook " + entrega + " aceito")
+                .contains("do pedido " + p.codigo() + ": APROVADO (via webhook)")
+                .doesNotContain(p.tokenAcesso());
     }
 
     @Test

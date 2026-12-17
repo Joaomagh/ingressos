@@ -70,7 +70,15 @@ docker compose -f compose.prod.yml up -d
 
 Se o `pull` der *unauthorized*, a imagem está privada no GitHub: em *github.com/Joaomagh → Packages → ingressos-api (e -web) → Package settings*, mude a visibilidade para **Public**.
 
-**Webhook no CredPay**: cadastre `https://SEU_DOMINIO/api/webhooks/credpay`, copie o segredo (`whsec_...`) para o `.env` e rode o `up -d` de novo.
+**Webhook no CredPay**: cadastre `https://SEU_DOMINIO/api/webhooks/credpay`, copie o segredo (`whsec_...`) para o `.env` e recrie a API:
+
+```bash
+docker compose -f compose.prod.yml up -d --force-recreate api
+```
+
+> Só o `up -d` não basta quando a mudança é apenas no `.env`: o Compose pode manter o container antigo, com as variáveis antigas. Confira no log: `docker compose -f compose.prod.yml logs api | grep Gateway` tem que mostrar `CredPay em https://...`.
+
+Para saber por qual caminho cada pagamento foi confirmado: `docker compose -f compose.prod.yml logs api | grep "via "` mostra `(via webhook)`, `(via reconciliação)` etc.
 
 ## Conferir
 

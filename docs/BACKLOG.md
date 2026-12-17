@@ -37,7 +37,7 @@ Legenda: ✅ feito · 🚧 em andamento · ⬜ a fazer. Cada item vira uma branc
 
 - ✅ **E3.1** README de portfólio: o que faz, desafios resolvidos, diagrama, como rodar, prints, link da demo e GIF gravado na URL publicada.
 - ✅ **E3.2** Deploy no Oracle Cloud Always Free (VM ARM, 16/12/2026): Caddy de borda com HTTPS, imagens multi-arquitetura no GHCR, backup diário do banco.
-- ⬜ **E3.2b** Ligar o CredPay de verdade: chave e segredo do webhook no `.env` do servidor, webhook cadastrado em `/api/webhooks/credpay`.
+- ✅ **E3.2b** CredPay de verdade na demo publicada (16/12/2026): chave e segredo do webhook no `.env` do servidor, webhook cadastrado; primeira compra paga aprovada. Log mostra por qual caminho cada pagamento foi confirmado (webhook, reconciliação...).
 - ⬜ **E3.3** Roteiro de QA manual na URL publicada.
 
 ## Fase 4: depois do MVP (em andamento, sem depender de decisão)

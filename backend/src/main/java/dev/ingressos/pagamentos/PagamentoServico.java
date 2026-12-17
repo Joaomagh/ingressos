@@ -50,7 +50,7 @@ public class PagamentoServico {
             var pagamento = gateway.criar(chaveCriacao(pedidoId), pedido.valorCentavos(), "pedido-" + pedido.codigo());
             pedidos.registrarPagamento(pedidoId, pagamento.id(), relogio.instant());
             if (pagamento.situacao() != SituacaoPagamento.PENDENTE) {
-                aplicar(pagamento.id(), pagamento.situacao());
+                aplicar(pagamento.id(), pagamento.situacao(), "criação");
             }
         } catch (GatewayIndisponivelException e) {
             pedidos.registrarFalhaPagamento(pedidoId, relogio.instant());
@@ -60,17 +60,24 @@ public class PagamentoServico {
 
     @EventListener
     void aoDecidir(DecisaoPagamento decisao) {
-        aplicar(decisao.pagamentoId(), decisao.situacao());
+        aplicar(decisao.pagamentoId(), decisao.situacao(), "gateway simulado");
     }
 
-    /** Aplica uma decisão do gateway. Idempotente: decisões repetidas não mudam nada. */
-    public void aplicar(String pagamentoId, SituacaoPagamento situacao) {
+    /**
+     * Aplica uma decisão do gateway. Idempotente: decisões repetidas não mudam nada.
+     * A origem (webhook, reconciliação...) vai para o log, para saber por qual caminho o pedido andou.
+     */
+    public void aplicar(String pagamentoId, SituacaoPagamento situacao, String origem) {
         var pedido = pedidos.buscarPorPagamento(pagamentoId);
         if (pedido.isEmpty()) {
-            log.warn("Decisão para pagamento desconhecido {}", pagamentoId);
+            log.warn("Decisão para pagamento desconhecido {} (via {})", pagamentoId, origem);
             return;
         }
         UUID id = pedido.get().id();
+        if (situacao != SituacaoPagamento.PENDENTE) {
+            // Só o código público do pedido: o id e o token dão acesso à página do pedido.
+            log.info("Pagamento {} do pedido {}: {} (via {})", pagamentoId, pedido.get().codigo(), situacao, origem);
+        }
         switch (situacao) {
             case APROVADO -> pedidoServico.confirmarPagamento(id);
             case RECUSADO -> pedidoServico.recusarPagamento(id);
@@ -90,7 +97,7 @@ public class PagamentoServico {
         for (Pedido pedido : pedidos.paraReconciliar(agora.minus(Duration.ofMinutes(1)), agora.minus(Duration.ofHours(24)), 50)) {
             try {
                 var atual = gateway.consultar(pedido.pagamentoId());
-                aplicar(atual.id(), atual.situacao());
+                aplicar(atual.id(), atual.situacao(), "reconciliação");
             } catch (RuntimeException e) {
                 log.warn("Falha ao reconciliar pedido {}: {}", pedido.id(), e.getMessage());
             }
@@ -103,7 +110,7 @@ public class PagamentoServico {
             try {
                 var resultado = gateway.estornar(pedido.pagamentoId());
                 if (resultado.situacao() == SituacaoPagamento.ESTORNADO) {
-                    aplicar(resultado.id(), SituacaoPagamento.ESTORNADO);
+                    aplicar(resultado.id(), SituacaoPagamento.ESTORNADO, "estorno");
                 }
             } catch (RuntimeException e) {
                 log.warn("Falha ao estornar pedido {}: {}", pedido.id(), e.getMessage());

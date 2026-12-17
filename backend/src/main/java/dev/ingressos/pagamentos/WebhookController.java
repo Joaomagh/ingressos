@@ -77,10 +77,12 @@ class WebhookController {
                 .param("agora", relogio.instant().atOffset(ZoneOffset.UTC))
                 .update();
         if (novas == 0) {
+            log.info("Webhook {} ({}) repetido: ignorado", entrega, nomeEvento);
             return ResponseEntity.ok().build(); // entrega repetida: já processada
         }
+        log.info("Webhook {} aceito: {} do pagamento {}", entrega, nomeEvento, pagamentoId);
         if (pagamentoId != null && status != null) {
-            pagamentos.aplicar(pagamentoId, SituacaoPagamento.de(status));
+            pagamentos.aplicar(pagamentoId, SituacaoPagamento.de(status), "webhook");
         }
         jdbc.sql("update webhook_recebido set processado_em = :agora where entrega_id = :entrega")
                 .param("agora", relogio.instant().atOffset(ZoneOffset.UTC))
