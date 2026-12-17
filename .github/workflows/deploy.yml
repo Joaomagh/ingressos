@@ -1,0 +1,43 @@
+name: Deploy (Oracle Cloud)
+
+# Roda depois que as imagens novas saem na main, ou à mão pela aba Actions.
+# Só executa com a variável DEPLOY_ENABLED = true
+# (Settings → Secrets and variables → Actions → Variables).
+on:
+  workflow_run:
+    workflows: [Imagens]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      vars.DEPLOY_ENABLED == 'true' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://ingressos.138-2-243-253.sslip.io
+    steps:
+      - name: Atualizar containers na VM via SSH
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.OCI_HOST }}
+          username: ${{ secrets.OCI_USER }}
+          key: ${{ secrets.OCI_SSH_KEY }}
+          command_timeout: 15m
+          script: bash /opt/ingressos/deploy/atualizar.sh
+
+      - name: Conferir o site
+        run: |
+          for i in $(seq 1 12); do
+            curl -fsS -o /dev/null https://ingressos.138-2-243-253.sslip.io && { echo "Site no ar"; exit 0; }
+            sleep 10
+          done
+          echo "Site não respondeu"; exit 1

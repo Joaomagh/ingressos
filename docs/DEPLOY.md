@@ -92,12 +92,14 @@ Sem `CREDPAY_API_KEY`, a API usa o gateway simulado: a demo funciona mesmo sem o
 
 ## Atualizar
 
-Depois de um merge na `main`, quando o workflow **Imagens** terminar:
+É automático: depois de um merge na `main`, quando o workflow **Imagens** termina, o workflow **Deploy (Oracle Cloud)** entra por SSH e roda `deploy/atualizar.sh` (git pull, pull das imagens, `up -d` e espera a API ficar saudável). Também dá para disparar à mão na aba *Actions*.
 
-```bash
-cd /opt/ingressos && git pull
-docker compose -f compose.prod.yml pull && docker compose -f compose.prod.yml up -d
-```
+Para ligar, uma vez só, em *Settings → Secrets and variables → Actions*:
+
+- **Variables:** `DEPLOY_ENABLED` = `true`
+- **Secrets:** `OCI_HOST` (IP da VM), `OCI_USER` (`ubuntu`) e `OCI_SSH_KEY` (uma chave privada **só para o deploy**, sem senha; a pública vai no `~/.ssh/authorized_keys` do servidor)
+
+À mão, no servidor: `bash /opt/ingressos/deploy/atualizar.sh`.
 
 As migrações do Flyway rodam sozinhas na subida da API. Para voltar a uma versão anterior: `VERSAO=<sha do commit> docker compose -f compose.prod.yml up -d`.
 
