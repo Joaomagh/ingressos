@@ -14,7 +14,7 @@ Medido localmente: cerca de 320 MB de RAM para o ingressos inteiro.
 ## 1. Máquina
 
 **Oracle Always Free**: Compute → Instances → Create instance.
-- Imagem *Canonical Ubuntu* (LTS mais nova), shape **Ampere VM.Standard.A1.Flex** com 2 OCPU e 12 GB (selo *Always Free-eligible*), disco de 100 GB, VPU 10.
+- Imagem *Canonical Ubuntu* (LTS mais nova), shape **Ampere VM.Standard.A1.Flex** com 2 OCPU e 6 GB (selo *Always Free-eligible*; o grátis vai até 12 GB, mas com 6 o uso fica em ~30%, longe dos 20% em que a Oracle pode considerar a VM ociosa), disco de 100 GB, VPU 10.
 - Rede nova com **subnet pública** e IP público. Se o IP não vier, adicione depois em *Attached VNICs → IPv4 Addresses → Edit → Ephemeral public IP*.
 - Chave SSH: a sua `.pub` (`ssh-keygen -t ed25519 -f ~/.ssh/oracle`).
 - **Out of host capacity** = falta de vaga na região. Salve como *stack* e tente de novo mais tarde (Resource Manager → Stacks → Apply).

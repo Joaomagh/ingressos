@@ -39,7 +39,7 @@ Legenda: ✅ feito · 🚧 em andamento · ⬜ a fazer. Cada item vira uma branc
 - ✅ **E3.2** Deploy no Oracle Cloud Always Free (VM ARM, 16/12/2026): Caddy de borda com HTTPS, imagens multi-arquitetura no GHCR, backup diário do banco.
 - ✅ **E3.2b** CredPay de verdade na demo publicada (16/12/2026): chave e segredo do webhook no `.env` do servidor, webhook cadastrado; primeira compra paga aprovada. Log mostra por qual caminho cada pagamento foi confirmado (webhook, reconciliação...).
 - ✅ **E3.3** Roteiro de QA manual na URL publicada: [docs/QA.md](QA.md), com registro de cada rodada.
-- 🚧 **E3.4** Monitoramento com Prometheus e Grafana ([DEPLOY.md](DEPLOY.md#monitoramento)): métricas de pagamento, API e servidor; acesso só por túnel SSH.
+- ✅ **E3.4** Monitoramento com Prometheus e Grafana ([DEPLOY.md](DEPLOY.md#monitoramento)): métricas de pagamento, API e servidor; acesso só por túnel SSH.
 
 ## Fase 4: depois do MVP (em andamento, sem depender de decisão)
 
