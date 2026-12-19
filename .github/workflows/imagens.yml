@@ -74,5 +74,10 @@ jobs:
           docker network create borda
           DB_USER=x DB_PASSWORD=x JWT_SECRET=x DOMINIO=x docker compose -f compose.prod.yml config -q
           docker compose -f deploy/borda/compose.yml config -q
+          docker compose -f deploy/monitoramento/compose.yml config -q
+      - name: Prometheus
+        run: |
+          docker run --rm -v "$PWD/deploy/monitoramento/prometheus:/etc/prometheus:ro" --entrypoint promtool \
+            prom/prometheus:v3.17.0 check config /etc/prometheus/prometheus.yml
       - name: Script do servidor
         run: shellcheck deploy/preparar-servidor.sh deploy/atualizar.sh

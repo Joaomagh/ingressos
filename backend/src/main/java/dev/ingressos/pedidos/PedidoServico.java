@@ -104,13 +104,13 @@ public class PedidoServico {
 
     /** Pagamento aprovado. Se o pedido já expirou, a vaga pode ter sido vendida: estorna em vez de honrar. */
     @Transactional
-    public void confirmarPagamento(UUID pedidoId) {
+    public boolean confirmarPagamento(UUID pedidoId) {
         Instant agora = relogio.instant();
         Pedido pedido = pedidos.buscar(pedidoId).orElseThrow();
         if (pedidos.transicionar(pedidoId, SituacaoPedido.AGUARDANDO_PAGAMENTO, SituacaoPedido.CONFIRMADO, null, agora)) {
             ingressos.emitir(pedidoId, pedido.quantidade(), pedido.compradorNome());
             eventos.publishEvent(new PedidoAtualizado(pedidoId));
-            return;
+            return true;
         }
         boolean compensar = pedidos.transicionar(pedidoId, SituacaoPedido.EXPIRADO, SituacaoPedido.ESTORNO_PENDENTE,
                 "Pagamento aprovado depois do prazo; valor será estornado.", agora)
@@ -121,24 +121,29 @@ public class PedidoServico {
         if (compensar) {
             eventos.publishEvent(new PedidoAtualizado(pedidoId));
         }
+        return false;
     }
 
     @Transactional
-    public void recusarPagamento(UUID pedidoId) {
+    public boolean recusarPagamento(UUID pedidoId) {
         Pedido pedido = pedidos.buscar(pedidoId).orElseThrow();
         if (pedidos.transicionar(pedidoId, SituacaoPedido.AGUARDANDO_PAGAMENTO, SituacaoPedido.RECUSADO,
                 "Pagamento recusado pelo gateway.", relogio.instant())) {
             lotes.devolver(pedido.loteId(), pedido.quantidade());
             eventos.publishEvent(new PedidoAtualizado(pedidoId));
+            return true;
         }
+        return false;
     }
 
     @Transactional
-    public void concluirEstorno(UUID pedidoId) {
+    public boolean concluirEstorno(UUID pedidoId) {
         if (pedidos.transicionar(pedidoId, SituacaoPedido.ESTORNO_PENDENTE, SituacaoPedido.ESTORNADO,
                 "Valor estornado.", relogio.instant())) {
             ingressos.cancelar(pedidoId);
             eventos.publishEvent(new PedidoAtualizado(pedidoId));
+            return true;
         }
+        return false;
     }
 }

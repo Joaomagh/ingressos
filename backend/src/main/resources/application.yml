@@ -16,7 +16,12 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        # prometheus só é alcançável dentro da rede do Docker: o Caddy encaminha apenas /api
+        include: health,info,prometheus
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
 
 ingressos:
   # Prazo para pagar depois de criar o pedido (a vaga fica presa nesse tempo)

@@ -3,12 +3,15 @@ package dev.ingressos.pagamentos;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 import dev.ingressos.pedidos.Pedido;
 import dev.ingressos.pedidos.PedidoRepositorio;
 import dev.ingressos.pedidos.PedidoServico;
 import dev.ingressos.pedidos.SituacaoPedido;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.event.EventListener;
@@ -27,12 +30,23 @@ public class PagamentoServico {
     private final PedidoRepositorio pedidos;
     private final PedidoServico pedidoServico;
     private final Clock relogio;
+    private final MeterRegistry metricas;
 
-    PagamentoServico(GatewayPagamento gateway, PedidoRepositorio pedidos, PedidoServico pedidoServico, Clock relogio) {
+    PagamentoServico(GatewayPagamento gateway, PedidoRepositorio pedidos, PedidoServico pedidoServico, Clock relogio,
+                     MeterRegistry metricas) {
         this.gateway = gateway;
         this.pedidos = pedidos;
         this.pedidoServico = pedidoServico;
         this.relogio = relogio;
+        this.metricas = metricas;
+        // Nascem em zero: sem isso o Prometheus só veria o contador já em 1 e perderia o primeiro pagamento.
+        for (String origem : List.of("criação", "gateway simulado", "webhook", "reconciliação")) {
+            contar(SituacaoPagamento.APROVADO, origem, 0, 0);
+            contar(SituacaoPagamento.RECUSADO, origem, 0, 0);
+        }
+        for (String origem : List.of("estorno", "webhook", "reconciliação", "gateway simulado")) {
+            contar(SituacaoPagamento.ESTORNADO, origem, 0, 0);
+        }
     }
 
     /** Chave de idempotência estável: repetir a criação nunca gera um segundo pagamento. */
@@ -78,12 +92,22 @@ public class PagamentoServico {
             // Só o código público do pedido: o id e o token dão acesso à página do pedido.
             log.info("Pagamento {} do pedido {}: {} (via {})", pagamentoId, pedido.get().codigo(), situacao, origem);
         }
-        switch (situacao) {
+        boolean mudou = switch (situacao) {
             case APROVADO -> pedidoServico.confirmarPagamento(id);
             case RECUSADO -> pedidoServico.recusarPagamento(id);
             case ESTORNADO -> pedidoServico.concluirEstorno(id);
-            case PENDENTE -> { }
+            case PENDENTE -> false;
+        };
+        if (mudou) {
+            contar(situacao, origem, 1, pedido.get().valorCentavos());
         }
+    }
+
+    /** Só conta quando o pedido mudou de fato: aviso repetido não vira venda em dobro no painel. */
+    private void contar(SituacaoPagamento situacao, String origem, int pagamentos, long valorCentavos) {
+        String rotulo = situacao.name().toLowerCase(Locale.ROOT);
+        metricas.counter("ingressos.pagamentos", "situacao", rotulo, "origem", origem).increment(pagamentos);
+        metricas.counter("ingressos.pagamentos.centavos", "situacao", rotulo, "origem", origem).increment(valorCentavos);
     }
 
     /** Pedidos sem pagamento criado (gateway estava fora): repete com a mesma chave. */

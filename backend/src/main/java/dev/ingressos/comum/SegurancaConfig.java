@@ -42,7 +42,7 @@ class SegurancaConfig {
                         .requestMatchers(HttpMethod.GET, "/api/pedidos/*", "/api/pedidos/*/eventos").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/webhooks/credpay").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/demo-produtor").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/info").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/info", "/actuator/prometheus").permitAll()
                         .requestMatchers("/error").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(rs -> rs.jwt(Customizer.withDefaults()));
