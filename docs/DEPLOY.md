@@ -103,6 +103,20 @@ Para ligar, uma vez só, em *Settings → Secrets and variables → Actions*:
 
 As migrações do Flyway rodam sozinhas na subida da API. Para voltar a uma versão anterior: `VERSAO=<sha do commit> docker compose -f compose.prod.yml up -d`.
 
+## Monitoramento
+
+`deploy/monitoramento` sobe com o `atualizar.sh`: o **Prometheus** coleta as métricas da API e do servidor, e o **Grafana** mostra o painel `ingressos.dev` (pagamentos por situação e origem, tempo de resposta, erros, memória, CPU e disco).
+
+Nada disso fica aberto na internet. O Grafana só escuta no próprio servidor, sem senha e só para leitura. Para ver, abra um túnel **no seu PC** e deixe a janela aberta:
+
+```bash
+ssh -N -L 3000:localhost:3000 -i ~/.ssh/oracle ubuntu@IP
+```
+
+Depois acesse <http://localhost:3000>. Para mudar o painel, edite `deploy/monitoramento/grafana/paineis/ingressos.json`.
+
+Os totais são aproximados: o Prometheus estima o aumento entre coletas. O número exato está no banco. O histórico guarda 30 dias, até 2 GB.
+
 ## Backup
 
 Automático todo dia às 3h30 em `/opt/backups`. Para fazer na hora: `sudo backup-bancos`.

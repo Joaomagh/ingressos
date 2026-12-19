@@ -1,0 +1,55 @@
+# Monitoramento: Prometheus coleta, Grafana mostra. Nada aqui é publicado na internet:
+# o Grafana só escuta no próprio servidor e se abre por túnel SSH (docs/DEPLOY.md).
+name: monitoramento
+
+services:
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    restart: unless-stopped
+    mem_limit: 512m
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=30d
+      - --storage.tsdb.retention.size=2GB
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+      - metricas:/prometheus
+    networks: [default, ingressos]
+
+  servidor: # CPU, memória e disco da máquina
+    image: prom/node-exporter:v1.13.1
+    restart: unless-stopped
+    mem_limit: 64m
+    command: [--path.rootfs=/host]
+    pid: host
+    volumes:
+      - /:/host:ro
+
+  grafana:
+    image: grafana/grafana:13.4.0
+    restart: unless-stopped
+    mem_limit: 512m
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      # Sem senha para guardar: só leitura, e só para quem já entrou no servidor por SSH.
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_AUTH_BASIC_ENABLED: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /paineis/ingressos.json
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/paineis:/paineis:ro
+      - grafana:/var/lib/grafana
+
+networks:
+  ingressos:
+    external: true
+    name: ingressos_default
+
+volumes:
+  metricas:
+  grafana:

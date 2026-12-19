@@ -17,6 +17,7 @@ import dev.ingressos.pedidos.CriarPedido;
 import dev.ingressos.pedidos.Pedido;
 import dev.ingressos.pedidos.PedidoRepositorio;
 import dev.ingressos.pedidos.PedidoServico;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -40,6 +41,7 @@ class PagamentoIT {
     @Autowired PedidoRepositorio pedidos;
     @Autowired PagamentoServico pagamentos;
     @Autowired GatewayFalso gateway;
+    @Autowired MeterRegistry metricas;
 
     final AssinaturaWebhook assinatura = new AssinaturaWebhook(SEGREDO, Duration.ofMinutes(5));
     Fixtures.Cenario cenario;
@@ -211,5 +213,23 @@ class PagamentoIT {
         }
         // Cada vaga ocupada corresponde a um pedido confirmado: nenhuma liberada duas vezes, nenhuma perdida.
         assertThat(fixtures.ocupados(cenario.lotes()[0])).isEqualTo(confirmadas);
+    }
+
+    private double contados(String metrica) {
+        return metricas.find(metrica).tag("situacao", "aprovado").counters().stream().mapToDouble(c -> c.count()).sum();
+    }
+
+    @Test
+    void metricaContaCadaPagamentoUmaVezMesmoComAvisosRepetidos() throws Exception {
+        Pedido p = pedidoPago(2);
+        double antes = contados("ingressos.pagamentos");
+        double centavosAntes = contados("ingressos.pagamentos.centavos");
+
+        webhook(UUID.randomUUID().toString(), p.pagamentoId(), "APROVADO", null).andExpect(status().isOk());
+        webhook(UUID.randomUUID().toString(), p.pagamentoId(), "APROVADO", null).andExpect(status().isOk());
+        pagamentos.aplicar(p.pagamentoId(), SituacaoPagamento.APROVADO, "reconciliação");
+
+        assertThat(contados("ingressos.pagamentos") - antes).isEqualTo(1);
+        assertThat(contados("ingressos.pagamentos.centavos") - centavosAntes).isEqualTo(p.valorCentavos());
     }
 }

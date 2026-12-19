@@ -12,6 +12,13 @@ docker compose -f compose.prod.yml up -d --remove-orphans
 for _ in $(seq 1 30); do
   if [ "$(docker inspect -f '{{.State.Health.Status}}' "$(docker compose -f compose.prod.yml ps -q api)")" = healthy ]; then
     echo "API saudável"
+    # Monitoramento é extra: se falhar, avisa, mas não derruba o deploy do site.
+    if docker compose -f deploy/monitoramento/compose.yml up -d --remove-orphans \
+      && docker compose -f deploy/monitoramento/compose.yml kill -s HUP prometheus; then
+      echo "Monitoramento no ar"
+    else
+      echo "Aviso: o monitoramento não subiu" >&2
+    fi
     docker image prune -f >/dev/null
     exit 0
   fi
