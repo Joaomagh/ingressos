@@ -10,6 +10,19 @@
 	reverse_proxy ingressos-web:80
 }
 
+# Vaga no Perfil (repositório contratae; bloco de implantar/borda.Caddyfile de lá).
+{$VAGA_HOST:vaga.138-2-243-253.sslip.io} {
+	import seguranca
+	request_body {
+		max_size 6MB
+	}
+	respond /metricas 404
+	reverse_proxy vaga-web:3220 {
+		health_uri /pronto
+		health_interval 10s
+	}
+}
+
 # Próximos projetos: descomente, ajuste o apelido e recarregue o Caddy.
 # {$PETDOC_HOST} {
 # 	import seguranca
