@@ -90,3 +90,7 @@ cd frontend && npm run e2e                # end-to-end, desktop and mobile (Play
 [Planning](docs/PLANEJAMENTO.md) · [Backlog](docs/BACKLOG.md) · [Deploy](docs/DEPLOY.md) · [QA script](docs/QA.md)
 
 All events, people and organizations in the sample data are fictitious.
+
+## License
+
+[MIT](LICENSE)
